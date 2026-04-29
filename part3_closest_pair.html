@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BSD 404 Algorithms II - Interactive teaching tool for Part 3: Closest Pair of Points (Divide and Conquer)" />
+  <title>BSD 404 - Part 3: Closest Pair of Points</title>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --border: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --accent-blue: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-red: #f85149;
+      --accent-yellow: #d29922;
+      --accent-purple: #bc8cff;
+      --accent-orange: #ffa657;
+      --accent-teal: #39d353;
+      --highlight-line: #1f2937;
+      --shadow: rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 14px;
+      background: linear-gradient(140deg, #0d1117 0%, #111a25 45%, #0d1117 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    #app-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(22, 27, 34, 0.9);
+      backdrop-filter: blur(6px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .subhead {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .part-chip {
+      border: 1px solid rgba(88, 166, 255, 0.5);
+      color: var(--accent-blue);
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: rgba(88, 166, 255, 0.1);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .header-student {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      white-space: nowrap;
+      align-self: center;
+      text-align: right;
+      padding-top: 2px;
+    }
+
+    .header-tabs {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 20px 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      width: auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: linear-gradient(180deg, #253247, #1d2738);
+      border: 1px solid #3a4a65;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .tab-btn.active {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.18);
+      background: linear-gradient(180deg, #2e4e79, #244061);
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .layout {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      max-width: 1600px;
+      margin: 12px auto 16px;
+      padding: 0 16px;
+      align-items: flex-start;
+    }
+
+    .left-panel {
+      width: 400px;
+      min-width: 360px;
+      flex-shrink: 0;
+      border-right: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: transparent;
+    }
+
+    .right-panel {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto auto;
+      gap: 12px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(22, 27, 34, 0.85);
+      box-shadow: 0 10px 24px var(--shadow);
+      transition: opacity 150ms ease;
+    }
+
+    .panel-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .panel-body {
+      padding: 12px;
+    }
+
+    .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    input,
+    select,
+    button,
+    textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+      font: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+    }
+
+    button {
+      cursor: pointer;
+      background: linear-gradient(180deg, #253247, #1d2738);
+      border-color: #3a4a65;
+      font-weight: 600;
+    }
+
+    button:hover {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.15);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      border-radius: 999px;
+      font-size: 12px;
+      padding: 7px 10px;
+      background: linear-gradient(180deg, #27303d, #1d2633);
+      border-color: #384659;
+    }
+
+    .playback-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(64px, 1fr));
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #2a4d7f, #233b5f);
+      border-color: #4b75b3;
+    }
+
+    .btn-warn {
+      background: linear-gradient(180deg, #5f4a22, #483817);
+      border-color: #8f6f2f;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #633031, #4d2526);
+      border-color: #9d4949;
+    }
+
+    button:disabled,
+    .disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .small-note {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .status-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-counter {
+      font-size: 13px;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: rgba(13, 17, 23, 0.4);
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      background: rgba(139, 148, 158, 0.1);
+      min-width: 80px;
+      text-align: center;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .viz-wrap {
+      padding: 12px;
+    }
+
+    .viz-meta {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .coord-chip {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.55);
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 6px 8px;
+      line-height: 1.3;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+    }
+
+    .coord-chip strong {
+      color: var(--text-primary);
+      margin-right: 6px;
+    }
+
+    #simplexSvg {
+      width: 100%;
+      height: auto;
+      background: radial-gradient(circle at 70% 20%, #1b2638 0%, #161b22 45%, #121820 100%);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    #s3_protocolSvg,
+    #s3_mixSvg {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 15%, #17283a 0%, #141d29 50%, #121820 100%);
+    }
+
+    .dlp-box {
+      border: 1px solid rgba(248, 81, 73, 0.6);
+      border-radius: 8px;
+      background: rgba(248, 81, 73, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .modexp-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 240px;
+    }
+
+    .modexp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+    }
+
+    .modexp-table th,
+    .modexp-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .modexp-table thead th {
+      position: sticky;
+      top: 0;
+      background: #1f2732;
+      z-index: 1;
+    }
+
+    .modexp-active {
+      background: rgba(88, 166, 255, 0.16);
+    }
+
+    .tableau-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .tableau {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 13px;
+      background: var(--bg-secondary);
+    }
+
+    .tableau th,
+    .tableau td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: center;
+      transition: background 180ms ease;
+      min-width: 48px;
+    }
+
+    .tableau thead th {
+      background: #1f2732;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .z-row td {
+      border-top: 2px solid #4f5d73;
+    }
+
+    .pivot-col {
+      background: rgba(88, 166, 255, 0.18);
+    }
+
+    .pivot-row td {
+      background: rgba(255, 166, 87, 0.14);
+    }
+
+    .pivot-cell {
+      background: rgba(210, 153, 34, 0.35) !important;
+      border-color: var(--accent-yellow) !important;
+      box-shadow: inset 0 0 0 2px rgba(210, 153, 34, 0.55);
+    }
+
+    .flash {
+      animation: flashCell 340ms ease;
+    }
+
+    @keyframes flashCell {
+      0% {
+        background: rgba(63, 185, 80, 0.45);
+      }
+      100% {
+        background: inherit;
+      }
+    }
+
+    .pulse {
+      animation: pulseVertex 1.15s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes pulseVertex {
+      0% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.25); }
+      100% { opacity: 0.35; transform: scale(1); }
+    }
+
+    .pseudocode-panel {
+      max-height: 240px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-tertiary);
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 13px;
+    }
+
+    .pseudo-line {
+      position: relative;
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 10px;
+      padding: 6px 10px;
+      border-left: 3px solid transparent;
+      transition: background 100ms ease;
+    }
+
+    .pseudo-line:hover {
+      background: rgba(88, 166, 255, 0.08);
+    }
+
+    .line-num {
+      color: var(--text-secondary);
+      text-align: right;
+      user-select: none;
+    }
+
+    .active-line {
+      background: var(--highlight-line);
+      border-left-color: var(--accent-blue);
+    }
+
+    .tooltip {
+      display: none;
+      position: absolute;
+      top: -2px;
+      left: calc(100% + 8px);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-primary);
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .pseudo-line:hover .tooltip {
+      display: block;
+    }
+
+    .explanation-box {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.08);
+      padding: 10px;
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .explanation-body {
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    code {
+      background: rgba(13, 17, 23, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.6);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .history-wrapper {
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .history-table th,
+    .history-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .history-table thead th {
+      position: sticky;
+      top: 0;
+      background: #1f2732;
+      z-index: 1;
+    }
+
+    .history-table tr {
+      cursor: pointer;
+    }
+
+    .history-table tr:hover {
+      background: rgba(88, 166, 255, 0.12);
+    }
+
+    .history-active {
+      border-left: 3px solid var(--accent-blue);
+      background: rgba(88, 166, 255, 0.16);
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 8px;
+      border: 1px solid rgba(248, 81, 73, 0.7);
+      background: rgba(248, 81, 73, 0.12);
+      color: #ffd5d2;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .constraint-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: rgba(13, 17, 23, 0.4);
+      margin-bottom: 8px;
+    }
+
+    .constraint-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .constraint-actions button {
+      width: auto;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .edu-section {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.45);
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .edu-title {
+      cursor: default;
+      font-weight: 700;
+      padding: 10px;
+      border-bottom: 1px solid transparent;
+    }
+
+    details[open] .edu-title {
+      border-bottom-color: var(--border);
+    }
+
+    .edu-body {
+      padding: 10px;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .concept-box {
+      border: 1px solid rgba(63, 185, 80, 0.6);
+      border-radius: 8px;
+      background: rgba(63, 185, 80, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    .concept-title {
+      color: var(--accent-green);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .worked-box {
+      border: 1px solid rgba(210, 153, 34, 0.6);
+      border-radius: 8px;
+      background: rgba(210, 153, 34, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+
+    .insight-box {
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .insight-title {
+      color: var(--accent-blue);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .comparison-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.52);
+      padding: 8px;
+    }
+
+    .comparison-title {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 5px;
+    }
+
+    .comparison-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .comparison-value.good {
+      color: var(--accent-green);
+    }
+
+    .comparison-value.warn {
+      color: var(--accent-yellow);
+    }
+
+    .parallel-control-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mini-note {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    .test-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .test-summary {
+      margin-top: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .attack-box {
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .duality-box {
+      border: 1px solid rgba(57, 211, 83, 0.6);
+      border-radius: 8px;
+      background: rgba(57, 211, 83, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .duality-ok {
+      color: var(--accent-green);
+      font-weight: 700;
+    }
+
+    .algo-overview-wrap {
+      max-width: 1600px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+
+    .algo-overview {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: linear-gradient(140deg, rgba(22, 27, 34, 0.92) 0%, rgba(19, 29, 43, 0.92) 55%, rgba(13, 17, 23, 0.92) 100%);
+      box-shadow: 0 10px 24px var(--shadow);
+      overflow: hidden;
+    }
+
+    .algo-overview-summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      font-weight: 700;
+      border-bottom: 1px solid transparent;
+    }
+
+    .overview-toggle {
+      border: 1px solid #4b75b3;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: rgba(88, 166, 255, 0.12);
+      line-height: 1;
+      user-select: none;
+    }
+
+    .overview-toggle::before {
+      content: "Expand";
+    }
+
+    .algo-overview[open] .overview-toggle::before {
+      content: "Collapse";
+    }
+
+    .algo-overview-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .algo-overview[open] .algo-overview-summary {
+      border-bottom-color: var(--border);
+    }
+
+    .algo-overview-body {
+      padding: 14px;
+    }
+
+    .algo-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .algo-overview-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(13, 17, 23, 0.52);
+      padding: 10px;
+    }
+
+    .algo-overview-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      color: var(--accent-blue);
+    }
+
+    .algo-overview-card p {
+      margin: 0;
+      color: var(--text-primary);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .header-inner {
+        align-items: flex-start;
+      }
+
+      .header-student {
+        white-space: normal;
+        text-align: left;
+        align-self: flex-start;
+        padding-top: 0;
+      }
+
+      .algo-overview-wrap {
+        margin-top: 12px;
+        padding: 0 12px;
+      }
+
+      .algo-overview-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .layout {
+        flex-direction: column;
+        margin: 10px auto 14px;
+        padding: 0 12px;
+      }
+
+      .header-tabs {
+        padding: 0 12px 12px;
+      }
+
+      .left-panel {
+        width: 100%;
+        min-width: 0;
+        max-height: none;
+        border-bottom: none;
+      }
+
+      .right-panel {
+        max-height: none;
+      }
+
+      .tooltip {
+        left: 6px;
+        top: 100%;
+        margin-top: 4px;
+      }
+
+      .viz-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="app-header">
+    <div class="header-inner">
+      <div>
+        <div class="title-row">
+          <h1 id="activeMainTitle">Closest Pair of Points (Divide &amp; Conquer)</h1>
+          <div class="part-chip" id="activePartChip">CLO-4</div>
+        </div>
+        <div class="subhead" id="activeSubhead">BSD 404 - Algorithms II | Dr. Arash Kermani | Computational Geometry &amp; Divide-and-Conquer</div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; align-self: center;">
+        <div class="header-student" id="studentInfo">Student: Sumaid Bin Omar | ID: 20220001454</div>
+        <a href="index.html" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(88, 166, 255, 0.45); background: rgba(88, 166, 255, 0.1); color: #58a6ff; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background 180ms ease, border-color 180ms ease;" onmouseover="this.style.background='rgba(88, 166, 255, 0.18)'; this.style.borderColor='rgba(88, 166, 255, 0.7)';" onmouseout="this.style.background='rgba(88, 166, 255, 0.1)'; this.style.borderColor='rgba(88, 166, 255, 0.45)';">← Back to Home</a>
+      </div>
+    </div>
+    <div class="header-tabs">
+      <a href="strassen.html" class="tab-btn" style="text-decoration: none; display: inline-block;">Part 1: Strassen's Fast Matrix Multiplication</a>
+      <a href="part2_extended_euclidean.html" class="tab-btn" style="text-decoration: none; display: inline-block;">Part 2: Extended Euclidean &amp; Modular Inverse</a>
+      <a href="part3_closest_pair.html" class="tab-btn active" style="text-decoration: none; display: inline-block;">Part 3: Closest Pair of Points (Divide &amp; Conquer)</a>
+      <a href="part4_metric_tsp.html" class="tab-btn" style="text-decoration: none; display: inline-block;">Part 4: 2-Approximation for Metric TSP</a>
+    </div>
+  </header>
+
+  <div id="tab-part3" class="tab-section active">
+    <section class="algo-overview-wrap">
+      <details class="algo-overview" open>
+        <summary class="algo-overview-summary">
+          <span>Part 3: Closest Pair of Points (Divide &amp; Conquer)</span>
+          <span class="overview-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="algo-overview-body">
+          <div class="algo-overview-grid">
+            <article class="algo-overview-card">
+              <h3>What It Solves</h3>
+              <p>Given n points in the plane, find the pair with the smallest Euclidean distance. The naive sweep is O(n&sup2;); the divide-and-conquer algorithm runs in O(n log n), the proven lower bound for this problem.</p>
+            </article>
+            <article class="algo-overview-card">
+              <h3>How It Works</h3>
+              <p>Sort by x, split at the median, recurse on each half to get distances &delta;_L and &delta;_R, take &delta; = min(&delta;_L, &delta;_R). The merge step examines a vertical strip of width 2&delta; around the median; sweep it y-sorted and check at most 7 forward neighbours per point.</p>
+            </article>
+            <article class="algo-overview-card">
+              <h3>When To Use It</h3>
+              <p>Geometric clustering, motion-planning collision proximity, k-nearest-neighbour preprocessing, GIS dispatching, computer graphics seam-checking. The 7-point bound generalises to higher dimensions (constants grow exponentially, so practical use stays in 2D/3D).</p>
+            </article>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section class="algo-overview-wrap">
+      <details class="algo-overview" open>
+        <summary class="algo-overview-summary">
+          <span>Educational Content &amp; Learning Guide</span>
+          <span class="overview-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="algo-overview-body">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="insight-box" id="c_problemBox">
+                <div class="insight-title">Computational Problem Context</div>
+                <div>Build steps to generate a concrete problem statement and algorithm fit.</div>
+              </div>
+              <div class="concept-box">
+                <div class="concept-title">Key Insight: The 7-Point Bound</div>
+                <div>Inside a &delta; &times; 2&delta; strip rectangle, at most 7 other points can sit within distance &lt; &delta; of any given point (pigeonhole on a 2x4 sub-grid). That is why the merge step is O(n) instead of O(n&sup2;).</div>
+              </div>
+              <div class="concept-box" style="border-color: rgba(210,153,34,0.6); background: rgba(210,153,34,0.10);">
+                <div class="concept-title" style="color: var(--accent-yellow);">Why O(n log n) is Optimal</div>
+                <div>The element-uniqueness lower bound applies: any algorithm must do &Omega;(n log n) comparisons in the algebraic decision-tree model. So this divide-and-conquer matches the lower bound.</div>
+              </div>
+              <div class="concept-box" style="border-color: rgba(88, 166, 255, 0.55); background: rgba(88, 166, 255, 0.08);">
+                <div class="concept-title" style="color: var(--accent-blue);">Why We Sort the Strip by y &mdash; Constant Work per Point</div>
+                <div>Inside the strip, points are processed in y-sorted order. For each point S<sub>i</sub>, you only have to compare it against forward neighbours S<sub>i+1</sub>, S<sub>i+2</sub>, ... up to the first one whose y-difference exceeds &delta; &mdash; everything past that is too far to beat the current best. Combined with the 7-point bound this caps the inner work at <strong>at most 7 comparisons per strip point</strong>, making the merge O(|strip|) = O(n) instead of O(n<sup>2</sup>). Without the y-sort you would lose this early-exit and the merge would degrade back to a quadratic scan, breaking the O(n log n) overall bound.</div>
+              </div>
+              <div class="concept-box" style="border-color: rgba(188, 140, 255, 0.55); background: rgba(188, 140, 255, 0.08);">
+                <div class="concept-title" style="color: var(--accent-purple);">Divide-and-Conquer Pattern: Split &middot; Conquer &middot; Combine</div>
+                <div>Closest Pair is the textbook example of the three-phase D&amp;C template:
+                  <strong>(1) Split</strong> &mdash; sort by x and partition at the median, halving the problem;
+                  <strong>(2) Conquer</strong> &mdash; recurse on each half independently to get &delta;_L and &delta;_R, take &delta; = min;
+                  <strong>(3) Combine</strong> &mdash; merge across the boundary by sweeping the &delta;-strip with the 7-point window.
+                  The recurrence T(n) = 2&middot;T(n/2) + O(n) follows directly from this pattern (master theorem case 2 &rarr; O(n log n)). The same template applies to merge sort, FFT, fast matrix multiplication, and segment-tree builds &mdash; the merge step is what differs across problems.</div>
+              </div>
+              <div class="insight-box" id="c_depthBox">
+                <div class="insight-title">Complexity and Depth Reasoning</div>
+                <div>Recurrence T(n) = 2&middot;T(n/2) + O(n) (master theorem case 2) and recursion-depth analysis will appear after Build Steps.</div>
+              </div>
+              <section class="edu-section" style="margin-top: 10px;">
+                <div class="edu-title">Worked Example (8 midline-straddling points)</div>
+                <div class="worked-box">P0=(1,1)  P1=(5,9)  P2=(8,7)  P3=(11,6)
+P4=(14,3) P5=(18,12) P6=(22,5) P7=(25,8)
+
+Sorted by x: P0,P1,P2,P3 | P4,P5,P6,P7   (split at x=12.5)
+Left  recursion -> closest pair (P1,P2), &delta;_L = 2.828
+Right recursion -> closest pair (P6,P7), &delta;_R = 4.243
+&delta; = min = 2.828
+Strip = points with |x - 12.5| &lt; 2.828 -> {P3, P4}
+Strip check: dist(P3,P4) = sqrt(9 + 9) = 4.243 (not better)
+Final closest pair: P1-P2 with distance 2.828.</div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </details>
+    </section>
+    <main class="layout">
+      <aside class="left-panel">
+        <section class="panel">
+          <div class="panel-header">Closest Pair Input</div>
+          <div class="panel-body">
+            <div class="small-note">Type one point per line as <code>x,y</code> or <code>x y</code>, or click on the canvas to place points. Coordinates can be integers or decimals.</div>
+
+            <div style="margin-top: 8px;">
+              <label class="label" for="c_pointsInput">Points</label>
+              <textarea id="c_pointsInput" rows="6" style="font-family: 'Consolas', 'Monaco', 'Courier New', monospace; resize: vertical;">1, 1
+5, 9
+8, 7
+11, 6
+14, 3
+18, 12
+22, 5
+25, 8</textarea>
+            </div>
+
+            <div style="margin-top: 8px;" class="grid-2">
+              <button type="button" id="c_loadBtn">Load Points</button>
+              <button type="button" id="c_clearBtn" class="btn-danger">Clear All</button>
+            </div>
+
+            <div style="margin-top: 10px;" class="grid-2">
+              <div>
+                <label class="label" for="c_clickMode">Canvas Click Mode</label>
+                <select id="c_clickMode">
+                  <option value="off">Off</option>
+                  <option value="add">Add Point</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="c_randomCount">Randomize N</label>
+                <input type="number" id="c_randomCount" min="3" max="50" value="20" />
+              </div>
+            </div>
+
+            <div style="margin-top: 6px;">
+              <button type="button" id="c_randomizeBtn">Randomize Points</button>
+            </div>
+
+            <div style="margin-top: 10px;" class="label">Preset Examples</div>
+            <div class="preset-row">
+              <button class="preset-btn" type="button" id="c_preset1" title="8 pts straddling midline">Midline 8</button>
+              <button class="preset-btn" type="button" id="c_preset2" title="Closest pair within left half">Left-Half 10</button>
+              <button class="preset-btn" type="button" id="c_preset3" title="Grid pattern with ties">Grid Ties</button>
+              <button class="preset-btn" type="button" id="c_preset4" title="Random scatter (n=20)">Random 20</button>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <label class="label" for="c_speedSlider">Speed: <span id="c_speedLabel">1x</span></label>
+              <input type="range" min="0" max="4" step="1" value="2" id="c_speedSlider" />
+            </div>
+
+            <div style="margin-top: 10px;" class="playback-row">
+              <button type="button" class="btn-primary" id="c_buildBtn">Build Steps</button>
+              <button type="button" id="c_stepBtn">Step</button>
+              <button type="button" id="c_playBtn">Play</button>
+              <button type="button" class="btn-warn" id="c_pauseBtn">Pause</button>
+              <button type="button" class="btn-danger" id="c_resetBtn">Reset</button>
+            </div>
+
+            <div class="status-wrap" style="margin-top: 10px;">
+              <div class="step-counter">Step <span id="c_stepCurrent">0</span> / <span id="c_stepTotal">0</span></div>
+              <div class="status-badge" id="c_statusBadge">Idle</div>
+            </div>
+
+            <div class="error-box" id="c_errorBox"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Live Statistics</div>
+          <div class="panel-body">
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-value" id="c_cntComparisons">0</div>
+                <div class="stat-label">Distance Comparisons</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="c_cntRecursive">0</div>
+                <div class="stat-label">Recursive Calls</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="c_cntStrip">0</div>
+                <div class="stat-label">Strip Examinations</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="right-panel">
+        <section class="panel">
+          <div class="panel-header">
+            <span>2D Plane &mdash; Points, Divide Lines, Strip, 7-Point Window</span>
+            <span class="small-note" id="c_vizCaption">Build steps to begin.</span>
+          </div>
+          <div class="viz-wrap">
+            <svg id="c_mainSvg" viewBox="0 0 1100 460" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: auto; background: radial-gradient(circle at 70% 20%, #1b2638 0%, #161b22 45%, #121820 100%); border-radius: 8px; border: 1px solid var(--border); cursor: crosshair;"></svg>
+            <div class="legend" id="c_legend"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Recursion Tree</div>
+          <div class="panel-body">
+            <svg id="c_treeSvg" viewBox="0 0 1100 230" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary);"></svg>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Result Summary + Strip Analysis</div>
+          <div class="panel-body">
+            <div class="comparison-grid">
+              <div class="comparison-card">
+                <div class="comparison-title">Closest Pair</div>
+                <div class="comparison-value" id="c_cmpPair">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Minimum Distance &delta;</div>
+                <div class="comparison-value" id="c_cmpDist">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">D&amp;C Comparisons</div>
+                <div class="comparison-value" id="c_cmpDC">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Brute-Force Comparisons</div>
+                <div class="comparison-value" id="c_cmpBrute">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Reduction</div>
+                <div class="comparison-value" id="c_cmpReduction">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Recursion Depth</div>
+                <div class="comparison-value" id="c_cmpDepth">-</div>
+              </div>
+            </div>
+
+            <div class="insight-box" id="c_stripBox" style="margin-top: 10px;">
+              <div class="insight-title">Strip / 7-Point Window</div>
+              <div id="c_stripBody">Build steps to see how the merge step trims candidates to a thin vertical strip and uses the 7-point pigeonhole bound.</div>
+            </div>
+
+            <div class="mini-note" id="c_compareNote">Build steps to compare D&amp;C cost against the naive O(n&sup2;) baseline for the current point set.</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Pseudocode + Explanation</div>
+          <div class="panel-body">
+            <div class="pseudocode-panel" id="c_pseudocodePanel"></div>
+            <div class="explanation-box">
+              <div class="explanation-title" id="c_explanationTitle">Step 0 - Idle</div>
+              <div class="explanation-body" id="c_explanationBody">Provide points (textarea, presets, or canvas click) and click Build Steps.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">History</div>
+          <div class="panel-body">
+            <div class="history-wrapper">
+              <table class="history-table">
+                <thead>
+                  <tr><th>#</th><th>Action</th><th>Detail</th></tr>
+                </thead>
+                <tbody id="c_historyBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SPEED_MAP = [0.25, 0.5, 1, 2, 4];
+    const MAX_HISTORY = 30;
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function svgEscape(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function keepLineVisibleInPanel(panel, line) {
+      if (!panel || !line) return;
+      const panelRect = panel.getBoundingClientRect();
+      const lineRect = line.getBoundingClientRect();
+      const margin = 8;
+      if (lineRect.top < panelRect.top + margin) {
+        panel.scrollTop -= (panelRect.top + margin - lineRect.top);
+      } else if (lineRect.bottom > panelRect.bottom - margin) {
+        panel.scrollTop += (lineRect.bottom - (panelRect.bottom - margin));
+      }
+    }
+
+    function dist2D(a, b) {
+      const dx = a.x - b.x, dy = a.y - b.y;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    function fmt(v, digits = 3) {
+      if (v === null || v === undefined || !Number.isFinite(v)) return "-";
+      const r = Math.abs(v) < 1e-10 ? 0 : v;
+      return Math.abs(r) < 1000 ? r.toFixed(digits).replace(/0+$/, "").replace(/\.$/, "") : r.toExponential(2);
+    }
+
+    const stateC = {
+      status: "idle",
+      steps: [],
+      currentStep: 0,
+      totalSteps: 0,
+      speed: 1,
+      timer: null,
+      history: [],
+      counters: { comparisons: 0, recursiveCalls: 0, stripPoints: 0 },
+      meta: {
+        points: [],
+        bestPair: null,
+        bestDist: null,
+        recursionTree: null,
+        depth: 0,
+        bbox: { minX: 0, maxX: 100, minY: 0, maxY: 100 },
+        bruteCount: 0
+      }
+    };
+
+    const refsC = {
+      pointsInput: document.getElementById("c_pointsInput"),
+      loadBtn: document.getElementById("c_loadBtn"),
+      clearBtn: document.getElementById("c_clearBtn"),
+      clickMode: document.getElementById("c_clickMode"),
+      randomCount: document.getElementById("c_randomCount"),
+      randomizeBtn: document.getElementById("c_randomizeBtn"),
+      preset1: document.getElementById("c_preset1"),
+      preset2: document.getElementById("c_preset2"),
+      preset3: document.getElementById("c_preset3"),
+      preset4: document.getElementById("c_preset4"),
+      speedSlider: document.getElementById("c_speedSlider"),
+      speedLabel: document.getElementById("c_speedLabel"),
+      buildBtn: document.getElementById("c_buildBtn"),
+      stepBtn: document.getElementById("c_stepBtn"),
+      playBtn: document.getElementById("c_playBtn"),
+      pauseBtn: document.getElementById("c_pauseBtn"),
+      resetBtn: document.getElementById("c_resetBtn"),
+      stepCurrent: document.getElementById("c_stepCurrent"),
+      stepTotal: document.getElementById("c_stepTotal"),
+      statusBadge: document.getElementById("c_statusBadge"),
+      errorBox: document.getElementById("c_errorBox"),
+      cntComparisons: document.getElementById("c_cntComparisons"),
+      cntRecursive: document.getElementById("c_cntRecursive"),
+      cntStrip: document.getElementById("c_cntStrip"),
+      vizCaption: document.getElementById("c_vizCaption"),
+      mainSvg: document.getElementById("c_mainSvg"),
+      legend: document.getElementById("c_legend"),
+      treeSvg: document.getElementById("c_treeSvg"),
+      cmpPair: document.getElementById("c_cmpPair"),
+      cmpDist: document.getElementById("c_cmpDist"),
+      cmpDC: document.getElementById("c_cmpDC"),
+      cmpBrute: document.getElementById("c_cmpBrute"),
+      cmpReduction: document.getElementById("c_cmpReduction"),
+      cmpDepth: document.getElementById("c_cmpDepth"),
+      stripBody: document.getElementById("c_stripBody"),
+      compareNote: document.getElementById("c_compareNote"),
+      problemBox: document.getElementById("c_problemBox"),
+      depthBox: document.getElementById("c_depthBox"),
+      pseudocodePanel: document.getElementById("c_pseudocodePanel"),
+      explanationTitle: document.getElementById("c_explanationTitle"),
+      explanationBody: document.getElementById("c_explanationBody"),
+      historyBody: document.getElementById("c_historyBody")
+    };
+
+    const pseudocodeC = [
+      { line: 1,  code: "closestPair(points):", tip: "Entry point. Returns (pair, distance) of closest pair." },
+      { line: 2,  code: "  Px <- sort points by x", tip: "x-sorted list drives the divide step." },
+      { line: 3,  code: "  return solve(Px)", tip: "Hand off to the recursive helper." },
+      { line: 4,  code: "solve(P):", tip: "Recursive divide-and-conquer." },
+      { line: 5,  code: "  if |P| <= 3: return bruteForce(P)", tip: "Base case: small subset uses pairwise comparisons." },
+      { line: 6,  code: "  m <- median x in P", tip: "Vertical line that splits P." },
+      { line: 7,  code: "  L, R <- split P at index |P|/2", tip: "Left and right halves." },
+      { line: 8,  code: "  (pairL, dL) <- solve(L)", tip: "Recurse on left half." },
+      { line: 9,  code: "  (pairR, dR) <- solve(R)", tip: "Recurse on right half." },
+      { line: 10, code: "  d <- min(dL, dR); pair <- best of L, R", tip: "Take the better of the two halves." },
+      { line: 11, code: "  S <- points in P with |x - m| < d", tip: "Strip: candidates that could beat d across the divide." },
+      { line: 12, code: "  Sy <- sort S by y", tip: "y-sort enables the 7-point sweep." },
+      { line: 13, code: "  for i in 0..|Sy|-1:", tip: "Sweep each strip point." },
+      { line: 14, code: "    for j in i+1..min(i+7, |Sy|-1):", tip: "Only the next 7 neighbours can beat d (pigeonhole)." },
+      { line: 15, code: "      if dist(Sy[i], Sy[j]) < d: update", tip: "Update best pair across the divide." },
+      { line: 16, code: "  return (pair, d)", tip: "Return best for this subproblem." }
+    ];
+
+    function showErrorC(msgs) {
+      if (!msgs || !msgs.length) {
+        refsC.errorBox.style.display = "none";
+        refsC.errorBox.innerHTML = "";
+        return;
+      }
+      refsC.errorBox.style.display = "block";
+      refsC.errorBox.innerHTML = msgs.map((m) => `&bull; ${escapeHtml(m)}`).join("<br/>");
+    }
+
+    function initPseudocodeC() {
+      const html = pseudocodeC.map((p) => `
+        <div class="pseudo-line" data-line="${p.line}">
+          <span class="line-num">${p.line}</span>
+          <span class="line-code">${escapeHtml(p.code)}</span>
+          <span class="tooltip">${escapeHtml(p.tip)}</span>
+        </div>
+      `).join("");
+      refsC.pseudocodePanel.innerHTML = html;
+    }
+
+    function parsePoints(text) {
+      const issues = [];
+      const points = [];
+      const lines = text.split(/\r?\n/);
+      let id = 0;
+      for (let li = 0; li < lines.length; li += 1) {
+        const raw = lines[li].trim();
+        if (!raw || raw.startsWith("#")) continue;
+        const parts = raw.split(/[\s,;]+/).filter(Boolean);
+        if (parts.length < 2) {
+          issues.push(`Line ${li + 1}: need two numbers (x and y), got "${raw}".`);
+          continue;
+        }
+        const x = Number(parts[0]);
+        const y = Number(parts[1]);
+        if (!Number.isFinite(x) || !Number.isFinite(y)) {
+          issues.push(`Line ${li + 1}: "${raw}" is not a numeric (x, y).`);
+          continue;
+        }
+        points.push({ id: `P${id}`, x, y });
+        id += 1;
+      }
+      return { points, issues };
+    }
+
+    function pointsToText(points) {
+      return points.map((p) => `${p.x}, ${p.y}`).join("\n");
+    }
+
+    function clonePoints(points) {
+      return points.map((p) => ({ id: p.id, x: p.x, y: p.y }));
+    }
+
+    function reindexPoints(points) {
+      return points.map((p, i) => ({ id: `P${i}`, x: p.x, y: p.y }));
+    }
+
+    function computeBBox(points) {
+      if (!points || !points.length) return { minX: 0, maxX: 100, minY: 0, maxY: 100 };
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const p of points) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+      // Pad and protect against degenerate (all-same) ranges.
+      if (maxX - minX < 1e-6) { maxX = minX + 1; }
+      if (maxY - minY < 1e-6) { maxY = minY + 1; }
+      const padX = (maxX - minX) * 0.08;
+      const padY = (maxY - minY) * 0.08;
+      return { minX: minX - padX, maxX: maxX + padX, minY: minY - padY, maxY: maxY + padY };
+    }
+
+    function bruteForceCount(n) { return n < 2 ? 0 : n * (n - 1) / 2; }
+
+    function buildClosestPairSteps(input) {
+      const points = clonePoints(input.points);
+      const n = points.length;
+      const steps = [];
+      const counters = { comparisons: 0, recursiveCalls: 0, stripPoints: 0 };
+
+      const Px = clonePoints(points).sort((a, b) => a.x - b.x || a.y - b.y);
+      const bbox = computeBBox(Px);
+
+      let globalBestPair = null;
+      let globalBestDist = Infinity;
+
+      // recursionTree: for the side panel.
+      // Each node = { id, depth, range:[i,j], pts:[ids], childL, childR, type:"node"|"leaf", localPair, localDist, status }
+      let nodeIdCounter = 0;
+      const tree = { root: null, nodes: [] };
+
+      function snapshot(extra) {
+        return Object.assign({
+          points: clonePoints(Px),
+          bestPair: globalBestPair ? [globalBestPair[0].id, globalBestPair[1].id] : null,
+          bestDist: globalBestDist === Infinity ? null : globalBestDist,
+          activeIds: [],
+          divides: [],
+          strip: null,
+          stripPts: [],
+          windowI: null,
+          windowJ: null,
+          candidatePair: null,
+          candidateDist: null,
+          treeSnapshot: snapshotTree(),
+          counters: Object.assign({}, counters)
+        }, extra || {});
+      }
+
+      function snapshotTree() {
+        return tree.nodes.map((n) => ({
+          id: n.id,
+          parent: n.parent,
+          depth: n.depth,
+          ptIds: n.ptIds.slice(),
+          status: n.status,
+          localPair: n.localPair ? [n.localPair[0].id, n.localPair[1].id] : null,
+          localDist: n.localDist,
+          midX: n.midX,
+          isLeaf: n.isLeaf,
+          phase: n.phase
+        }));
+      }
+
+      // step 0: init
+      steps.push({
+        type: "init",
+        pseudoLine: 1,
+        action: "Init",
+        detail: `${n} points loaded.`,
+        description: `Load ${n} input points. The closest-pair problem asks for the pair with minimum Euclidean distance. Brute force costs C(n, 2) = ${bruteForceCount(n)} comparisons; we will reduce this using divide-and-conquer.`,
+        snapshot: snapshot({ phase: "init" })
+      });
+
+      steps.push({
+        type: "sort",
+        pseudoLine: 2,
+        action: "Sort by x",
+        detail: `Px = ${Px.map((p) => p.id).join(" → ")}`,
+        description: `Sort all points by x-coordinate (ties broken by y). The sorted sequence drives divide-and-conquer: each split picks the median index. Sorted order: ${Px.map((p) => `${p.id}=(${fmt(p.x)},${fmt(p.y)})`).join(", ")}.`,
+        snapshot: snapshot({ phase: "sort" })
+      });
+
+      function solve(P, depth, parentId) {
+        counters.recursiveCalls += 1;
+        const myId = nodeIdCounter++;
+        const ptIds = P.map((p) => p.id);
+        const node = {
+          id: myId, parent: parentId, depth, ptIds,
+          status: "active", isLeaf: P.length <= 3, phase: "enter",
+          midX: null, localPair: null, localDist: null
+        };
+        tree.nodes.push(node);
+        if (parentId === null) tree.root = myId;
+
+        const activeIds = ptIds.slice();
+
+        steps.push({
+          type: "recurse_enter",
+          pseudoLine: 4,
+          action: `Solve(n=${P.length})`,
+          detail: `depth ${depth}, points: ${ptIds.join(", ")}`,
+          description: `Enter solve() at recursion depth ${depth} on ${P.length} points: {${ptIds.join(", ")}}.`,
+          snapshot: snapshot({ activeIds, phase: "recurse_enter", currentNode: myId })
+        });
+
+        if (P.length <= 3) {
+          // Brute force base case
+          node.phase = "base";
+          steps.push({
+            type: "base_case",
+            pseudoLine: 5,
+            action: `Base (n=${P.length})`,
+            detail: `brute-force on ${P.length} pts`,
+            description: `Base case (n = ${P.length} ≤ 3): exhaustively compare every pair.`,
+            snapshot: snapshot({ activeIds, phase: "base", currentNode: myId })
+          });
+
+          let localPair = null;
+          let localDist = Infinity;
+          for (let i = 0; i < P.length; i += 1) {
+            for (let j = i + 1; j < P.length; j += 1) {
+              counters.comparisons += 1;
+              const d = dist2D(P[i], P[j]);
+              const isBest = d < localDist;
+              const isGlobalBest = d < globalBestDist;
+              if (isBest) { localPair = [P[i], P[j]]; localDist = d; }
+              if (isGlobalBest) { globalBestPair = [P[i], P[j]]; globalBestDist = d; }
+
+              steps.push({
+                type: "compare_brute",
+                pseudoLine: 5,
+                action: `Compare ${P[i].id}-${P[j].id}`,
+                detail: `dist = ${fmt(d)}${isGlobalBest ? "  (new global best)" : isBest ? "  (local best)" : ""}`,
+                description: `Brute-force comparison ${P[i].id} vs ${P[j].id}: distance = √((${fmt(P[i].x)}−${fmt(P[j].x)})² + (${fmt(P[i].y)}−${fmt(P[j].y)})²) = ${fmt(d)}.${isGlobalBest ? " New global best." : isBest ? " New local best." : ""}`,
+                snapshot: snapshot({
+                  activeIds,
+                  candidatePair: [P[i].id, P[j].id],
+                  candidateDist: d,
+                  phase: "compare_brute",
+                  currentNode: myId
+                })
+              });
+            }
+          }
+
+          node.localPair = localPair;
+          node.localDist = localDist;
+          node.status = "done";
+
+          steps.push({
+            type: "base_done",
+            pseudoLine: 5,
+            action: `Base result`,
+            detail: localPair ? `${localPair[0].id}-${localPair[1].id}, d = ${fmt(localDist)}` : "no pair (n<2)",
+            description: localPair
+              ? `Base case finished. Closest within {${ptIds.join(", ")}} is ${localPair[0].id}-${localPair[1].id} with distance ${fmt(localDist)}.`
+              : `Base case had fewer than 2 points; no pair to report.`,
+            snapshot: snapshot({ activeIds, phase: "base_done", currentNode: myId })
+          });
+
+          return { pair: localPair, dist: localDist };
+        }
+
+        // Divide
+        const mid = Math.floor(P.length / 2);
+        const m = (P[mid - 1].x + P[mid].x) / 2;
+        node.midX = m;
+        const L = P.slice(0, mid);
+        const R = P.slice(mid);
+        node.phase = "split";
+
+        steps.push({
+          type: "split",
+          pseudoLine: 6,
+          action: `Split at x = ${fmt(m)}`,
+          detail: `L: ${L.length} pts, R: ${R.length} pts`,
+          description: `Split point set at vertical line x = ${fmt(m)} (between ${P[mid - 1].id}.x = ${fmt(P[mid - 1].x)} and ${P[mid].id}.x = ${fmt(P[mid].x)}). Left half has ${L.length} points {${L.map((p) => p.id).join(", ")}}, right half has ${R.length} points {${R.map((p) => p.id).join(", ")}}.`,
+          snapshot: snapshot({
+            activeIds, phase: "split", currentNode: myId,
+            divides: [{ x: m, depth, ids: ptIds }]
+          })
+        });
+
+        // Recurse left
+        steps.push({
+          type: "recurse_left",
+          pseudoLine: 8,
+          action: "Recurse Left",
+          detail: `${L.length} pts on left of x = ${fmt(m)}`,
+          description: `Recurse into the left half ({${L.map((p) => p.id).join(", ")}}).`,
+          snapshot: snapshot({
+            activeIds: L.map((p) => p.id), phase: "recurse_left", currentNode: myId,
+            divides: [{ x: m, depth, ids: ptIds }]
+          })
+        });
+        const lr = solve(L, depth + 1, myId);
+
+        // Recurse right
+        steps.push({
+          type: "recurse_right",
+          pseudoLine: 9,
+          action: "Recurse Right",
+          detail: `${R.length} pts on right of x = ${fmt(m)}`,
+          description: `Recurse into the right half ({${R.map((p) => p.id).join(", ")}}).`,
+          snapshot: snapshot({
+            activeIds: R.map((p) => p.id), phase: "recurse_right", currentNode: myId,
+            divides: [{ x: m, depth, ids: ptIds }]
+          })
+        });
+        const rr = solve(R, depth + 1, myId);
+
+        // Take min
+        let d = Math.min(lr.dist, rr.dist);
+        let bestPair = (lr.dist <= rr.dist) ? lr.pair : rr.pair;
+        node.phase = "merge";
+
+        steps.push({
+          type: "min_halves",
+          pseudoLine: 10,
+          action: "δ = min(δ_L, δ_R)",
+          detail: `δ_L = ${fmt(lr.dist)}, δ_R = ${fmt(rr.dist)} → δ = ${fmt(d)}`,
+          description: `Take the smaller of the two half-distances: δ_L = ${fmt(lr.dist)}, δ_R = ${fmt(rr.dist)}, so δ = ${fmt(d)}. Best so far in this subproblem: ${bestPair ? bestPair[0].id + "-" + bestPair[1].id : "none"}.`,
+          snapshot: snapshot({
+            activeIds, phase: "min_halves", currentNode: myId,
+            divides: [{ x: m, depth, ids: ptIds }]
+          })
+        });
+
+        // Build strip
+        const strip = P.filter((p) => Math.abs(p.x - m) < d).slice().sort((a, b) => a.y - b.y);
+        counters.stripPoints += strip.length;
+
+        steps.push({
+          type: "strip_build",
+          pseudoLine: 11,
+          action: "Build Strip",
+          detail: `${strip.length} pts within δ = ${fmt(d)} of x = ${fmt(m)}`,
+          description: `Construct vertical strip {p ∈ P : |p.x − ${fmt(m)}| < ${fmt(d)}}. ${strip.length} candidate point${strip.length === 1 ? "" : "s"} survive: {${strip.map((p) => p.id).join(", ")}}. Sorted by y for the linear sweep.`,
+          snapshot: snapshot({
+            activeIds, phase: "strip_build", currentNode: myId,
+            divides: [{ x: m, depth, ids: ptIds }],
+            strip: { x: m, halfWidth: d, ids: strip.map((p) => p.id) },
+            stripPts: strip.map((p) => p.id)
+          })
+        });
+
+        // 7-point sweep
+        for (let i = 0; i < strip.length; i += 1) {
+          for (let j = i + 1; j < strip.length && j < i + 8 && (strip[j].y - strip[i].y) < d; j += 1) {
+            counters.comparisons += 1;
+            const dd = dist2D(strip[i], strip[j]);
+            const improves = dd < d;
+            const improvesGlobal = dd < globalBestDist;
+            if (improves) { d = dd; bestPair = [strip[i], strip[j]]; }
+            if (improvesGlobal) { globalBestDist = dd; globalBestPair = [strip[i], strip[j]]; }
+
+            steps.push({
+              type: "strip_compare",
+              pseudoLine: 15,
+              action: `Strip ${strip[i].id}-${strip[j].id}`,
+              detail: `dist = ${fmt(dd)}${improves ? "  (improves δ)" : ""}`,
+              description: `Strip-sweep check: ${strip[i].id}=(${fmt(strip[i].x)},${fmt(strip[i].y)}) vs ${strip[j].id}=(${fmt(strip[j].x)},${fmt(strip[j].y)}), distance = ${fmt(dd)}. ${improves ? `Improves δ from ${fmt(j === i + 1 && i === 0 ? d : d)} to ${fmt(dd)}.` : `Does not improve current δ = ${fmt(d)}.`}${improvesGlobal ? " New GLOBAL best." : ""}`,
+              snapshot: snapshot({
+                activeIds, phase: "strip_compare", currentNode: myId,
+                divides: [{ x: m, depth, ids: ptIds }],
+                strip: { x: m, halfWidth: d, ids: strip.map((p) => p.id) },
+                stripPts: strip.map((p) => p.id),
+                windowI: strip[i].id,
+                windowJ: strip[j].id,
+                candidatePair: [strip[i].id, strip[j].id],
+                candidateDist: dd
+              })
+            });
+          }
+        }
+
+        node.localPair = bestPair;
+        node.localDist = d;
+        node.status = "done";
+
+        steps.push({
+          type: "merge_done",
+          pseudoLine: 16,
+          action: `Merge result`,
+          detail: bestPair ? `${bestPair[0].id}-${bestPair[1].id}, δ = ${fmt(d)}` : `δ = ${fmt(d)}`,
+          description: `Subproblem at depth ${depth} (${ptIds.length} points) resolved. Best pair within this subproblem: ${bestPair ? bestPair[0].id + "-" + bestPair[1].id : "none"}, distance δ = ${fmt(d)}.`,
+          snapshot: snapshot({ activeIds, phase: "merge_done", currentNode: myId })
+        });
+
+        return { pair: bestPair, dist: d };
+      }
+
+      const final = solve(Px, 0, null);
+
+      steps.push({
+        type: "done",
+        pseudoLine: 16,
+        action: "Done",
+        detail: final.pair ? `${final.pair[0].id}-${final.pair[1].id}, δ = ${fmt(final.dist)}` : "no pair",
+        description: final.pair
+          ? `Algorithm finished. Closest pair across the entire input is ${final.pair[0].id}-${final.pair[1].id} = (${fmt(final.pair[0].x)}, ${fmt(final.pair[0].y)}) and (${fmt(final.pair[1].x)}, ${fmt(final.pair[1].y)}), distance = ${fmt(final.dist)}. Performed ${counters.comparisons} distance comparisons (vs ${bruteForceCount(n)} brute force).`
+          : `Need at least 2 points to define a closest pair.`,
+        snapshot: snapshot({ phase: "done" })
+      });
+
+      // Compute recursion depth from tree.
+      let maxDepth = 0;
+      for (const nd of tree.nodes) if (nd.depth > maxDepth) maxDepth = nd.depth;
+
+      return {
+        steps,
+        meta: {
+          points: clonePoints(Px),
+          bestPair: final.pair,
+          bestDist: final.dist,
+          recursionTree: tree,
+          depth: maxDepth,
+          bbox,
+          bruteCount: bruteForceCount(n),
+          dcCount: counters.comparisons
+        }
+      };
+    }
+
+    function updateStatusBadgeC() {
+      const colors = {
+        idle: ["Idle", "var(--text-secondary)", "rgba(139,148,158,0.10)"],
+        ready: ["Ready", "var(--accent-blue)", "rgba(88,166,255,0.10)"],
+        playing: ["Playing", "var(--accent-green)", "rgba(63,185,80,0.10)"],
+        paused: ["Paused", "var(--accent-yellow)", "rgba(210,153,34,0.12)"],
+        done: ["Done", "var(--accent-purple)", "rgba(188,140,255,0.12)"]
+      };
+      const [text, color, bg] = colors[stateC.status] || colors.idle;
+      refsC.statusBadge.textContent = text;
+      refsC.statusBadge.style.color = color;
+      refsC.statusBadge.style.background = bg;
+      refsC.statusBadge.style.borderColor = color;
+    }
+
+    function setInputDisabledC(disabled) {
+      [
+        refsC.pointsInput, refsC.loadBtn, refsC.clearBtn,
+        refsC.clickMode, refsC.randomCount, refsC.randomizeBtn,
+        refsC.preset1, refsC.preset2, refsC.preset3, refsC.preset4,
+        refsC.buildBtn
+      ].forEach((el) => {
+        if (!el) return;
+        el.disabled = disabled;
+        if (disabled) el.classList.add("disabled"); else el.classList.remove("disabled");
+      });
+    }
+
+    function updateControlsC() {
+      const total = stateC.totalSteps;
+      const cur = stateC.currentStep;
+      refsC.stepCurrent.textContent = total ? cur + 1 : 0;
+      refsC.stepTotal.textContent = total;
+
+      const hasSteps = total > 0;
+      const status = stateC.status;
+      refsC.stepBtn.disabled = !hasSteps || status === "playing" || status === "done";
+      refsC.playBtn.disabled = !hasSteps || status === "playing" || status === "done";
+      refsC.pauseBtn.disabled = status !== "playing";
+      refsC.resetBtn.disabled = !hasSteps;
+
+      [refsC.stepBtn, refsC.playBtn, refsC.pauseBtn, refsC.resetBtn].forEach((b) => {
+        if (!b) return;
+        if (b.disabled) b.classList.add("disabled"); else b.classList.remove("disabled");
+      });
+
+      setInputDisabledC(status === "playing");
+      updateStatusBadgeC();
+    }
+
+    function renderStatsC(step) {
+      const c = step ? step.snapshot.counters : stateC.counters;
+      refsC.cntComparisons.textContent = c.comparisons || 0;
+      refsC.cntRecursive.textContent = c.recursiveCalls || 0;
+      refsC.cntStrip.textContent = c.stripPoints || 0;
+    }
+
+    function renderPseudocodeC(activeLine) {
+      const lines = refsC.pseudocodePanel.querySelectorAll(".pseudo-line");
+      let activeEl = null;
+      lines.forEach((el) => {
+        const ln = Number(el.getAttribute("data-line"));
+        if (ln === activeLine) {
+          el.classList.add("active-line");
+          activeEl = el;
+        } else {
+          el.classList.remove("active-line");
+        }
+      });
+      if (activeEl) keepLineVisibleInPanel(refsC.pseudocodePanel, activeEl);
+    }
+
+    function renderExplanationC(step) {
+      if (!step) {
+        refsC.explanationTitle.textContent = "Step 0 - Idle";
+        refsC.explanationBody.innerHTML = "Provide points (textarea, presets, or canvas click) and click Build Steps.";
+        return;
+      }
+      const idx = stateC.currentStep;
+      refsC.explanationTitle.textContent = `Step ${idx + 1} - ${step.action}`;
+      refsC.explanationBody.innerHTML = step.description;
+    }
+
+    function pushHistoryC(step) {
+      const idx = stateC.currentStep;
+      const last = stateC.history[stateC.history.length - 1];
+      if (last && last.idx === idx) return;
+      stateC.history.push({ idx, action: step.action, detail: step.detail });
+      while (stateC.history.length > MAX_HISTORY) stateC.history.shift();
+    }
+
+    function renderHistoryC() {
+      const rows = stateC.history.map((h) => `
+        <tr data-idx="${h.idx}" class="${h.idx === stateC.currentStep ? "history-active" : ""}">
+          <td>${h.idx + 1}</td>
+          <td>${escapeHtml(h.action)}</td>
+          <td>${escapeHtml(h.detail)}</td>
+        </tr>
+      `).join("");
+      refsC.historyBody.innerHTML = rows || "<tr><td colspan='3' class='small-note'>History will appear as steps run.</td></tr>";
+      refsC.historyBody.querySelectorAll("tr[data-idx]").forEach((tr) => {
+        tr.addEventListener("click", () => jumpToStepC(Number(tr.getAttribute("data-idx"))));
+      });
+    }
+
+    function renderLegendC() {
+      const items = [
+        { color: "#58a6ff", label: "Active subset / left half" },
+        { color: "#ffa657", label: "Right half" },
+        { color: "#d29922", label: "Strip (|x − m| < δ)" },
+        { color: "#bc8cff", label: "7-point window candidate" },
+        { color: "#3fb950", label: "Best pair so far" },
+        { color: "#f85149", label: "Current candidate distance" },
+        { color: "#8b949e", label: "Inactive points" }
+      ];
+      refsC.legend.innerHTML = items.map((it) => `
+        <div class="legend-item"><span class="legend-dot" style="background:${it.color}"></span>${it.label}</div>
+      `).join("");
+    }
+
+    // ---------- SVG canvas mapping (bbox -> viewbox) ----------
+    const VIZ = { x0: 60, y0: 30, w: 980, h: 400 }; // plot area inside 1100x460 viewBox
+
+    function mapX(bbox, x) {
+      const span = bbox.maxX - bbox.minX;
+      return VIZ.x0 + (x - bbox.minX) / span * VIZ.w;
+    }
+    function mapY(bbox, y) {
+      const span = bbox.maxY - bbox.minY;
+      // SVG y grows downward, but we want math-y growing upward.
+      return VIZ.y0 + (1 - (y - bbox.minY) / span) * VIZ.h;
+    }
+    function unmapX(bbox, sx) {
+      const span = bbox.maxX - bbox.minX;
+      return bbox.minX + (sx - VIZ.x0) / VIZ.w * span;
+    }
+    function unmapY(bbox, sy) {
+      const span = bbox.maxY - bbox.minY;
+      return bbox.minY + (1 - (sy - VIZ.y0) / VIZ.h) * span;
+    }
+
+    function renderMainSvgC(step) {
+      if (!step) {
+        // Show input points (or blank) so the user knows the canvas is alive.
+        const pts = stateC.meta.points;
+        if (!pts.length) {
+          refsC.mainSvg.innerHTML = `<text x='550' y='230' text-anchor='middle' fill='var(--text-secondary)' font-size='14'>Load points then click Build Steps. (Tip: enable canvas-click mode to add points.)</text>`;
+          return;
+        }
+        const bbox = computeBBox(pts);
+        let body = renderAxes(bbox);
+        for (const p of pts) {
+          const sx = mapX(bbox, p.x), sy = mapY(bbox, p.y);
+          body += `<circle cx="${sx}" cy="${sy}" r="6" fill="rgba(88,166,255,0.55)" stroke="#58a6ff" stroke-width="1.5"/>`;
+          body += `<text x="${sx + 9}" y="${sy - 8}" fill="var(--text-primary)" font-size="11">${svgEscape(p.id)}</text>`;
+        }
+        refsC.mainSvg.innerHTML = body;
+        return;
+      }
+
+      const snap = step.snapshot;
+      const pts = snap.points;
+      const bbox = stateC.meta.bbox;
+      const activeSet = new Set(snap.activeIds || []);
+      const stripSet = new Set(snap.stripPts || []);
+      const bestSet = new Set(snap.bestPair || []);
+      const candSet = new Set(snap.candidatePair || []);
+      const windowI = snap.windowI;
+      const windowJ = snap.windowJ;
+
+      let body = "";
+      body += renderAxes(bbox);
+
+      // Title bar
+      const idx = stateC.currentStep + 1, total = stateC.totalSteps;
+      body += `<text x="550" y="22" text-anchor="middle" fill="var(--text-primary)" font-size="14" font-weight="700">Step ${idx} of ${total} — ${svgEscape(step.action)}</text>`;
+      const bestStr = snap.bestDist !== null && snap.bestDist !== undefined
+        ? `Best so far: ${snap.bestPair ? snap.bestPair.join("-") : "—"}, δ = ${fmt(snap.bestDist)}`
+        : "Best so far: —";
+      body += `<text x="550" y="450" text-anchor="middle" fill="var(--text-secondary)" font-size="12">${svgEscape(bestStr)}</text>`;
+
+      // Strip rectangle (drawn first so points appear on top)
+      if (snap.strip) {
+        const m = snap.strip.x, halfW = snap.strip.halfWidth;
+        const xL = mapX(bbox, m - halfW);
+        const xR = mapX(bbox, m + halfW);
+        body += `<rect x="${Math.min(xL, xR)}" y="${VIZ.y0}" width="${Math.abs(xR - xL)}" height="${VIZ.h}" fill="rgba(210,153,34,0.10)" stroke="rgba(210,153,34,0.6)" stroke-width="1" stroke-dasharray="4,4"/>`;
+      }
+
+      // Divide lines
+      if (snap.divides && snap.divides.length) {
+        for (const d of snap.divides) {
+          const sx = mapX(bbox, d.x);
+          body += `<line x1="${sx}" y1="${VIZ.y0}" x2="${sx}" y2="${VIZ.y0 + VIZ.h}" stroke="rgba(255,166,87,0.65)" stroke-width="1.5" stroke-dasharray="6,4"/>`;
+          body += `<text x="${sx + 4}" y="${VIZ.y0 + 12}" fill="rgba(255,166,87,0.9)" font-size="11">x = ${fmt(d.x)} (depth ${d.depth})</text>`;
+        }
+      }
+
+      // Best-pair line (green)
+      if (snap.bestPair) {
+        const a = pts.find((p) => p.id === snap.bestPair[0]);
+        const b = pts.find((p) => p.id === snap.bestPair[1]);
+        if (a && b) {
+          body += `<line x1="${mapX(bbox, a.x)}" y1="${mapY(bbox, a.y)}" x2="${mapX(bbox, b.x)}" y2="${mapY(bbox, b.y)}" stroke="#3fb950" stroke-width="2.4" stroke-linecap="round"/>`;
+        }
+      }
+
+      // Candidate pair line (red, dashed)
+      if (snap.candidatePair && (!snap.bestPair || snap.candidatePair[0] !== snap.bestPair[0] || snap.candidatePair[1] !== snap.bestPair[1])) {
+        const a = pts.find((p) => p.id === snap.candidatePair[0]);
+        const b = pts.find((p) => p.id === snap.candidatePair[1]);
+        if (a && b) {
+          body += `<line x1="${mapX(bbox, a.x)}" y1="${mapY(bbox, a.y)}" x2="${mapX(bbox, b.x)}" y2="${mapY(bbox, b.y)}" stroke="#f85149" stroke-width="2" stroke-dasharray="5,4" stroke-linecap="round"/>`;
+          const mx = (mapX(bbox, a.x) + mapX(bbox, b.x)) / 2;
+          const my = (mapY(bbox, a.y) + mapY(bbox, b.y)) / 2;
+          body += `<text x="${mx}" y="${my - 5}" text-anchor="middle" fill="#f85149" font-size="11" font-weight="700">${fmt(snap.candidateDist)}</text>`;
+        }
+      }
+
+      // Points
+      for (const p of pts) {
+        const sx = mapX(bbox, p.x), sy = mapY(bbox, p.y);
+        let fill = "rgba(139,148,158,0.45)";
+        let stroke = "#8b949e";
+        let r = 5;
+        if (bestSet.has(p.id)) { fill = "rgba(63,185,80,0.55)"; stroke = "#3fb950"; r = 7; }
+        else if (candSet.has(p.id)) { fill = "rgba(248,81,73,0.55)"; stroke = "#f85149"; r = 7; }
+        else if (windowI === p.id || windowJ === p.id) { fill = "rgba(188,140,255,0.55)"; stroke = "#bc8cff"; r = 7; }
+        else if (stripSet.has(p.id)) { fill = "rgba(210,153,34,0.40)"; stroke = "#d29922"; r = 6; }
+        else if (activeSet.has(p.id)) { fill = "rgba(88,166,255,0.55)"; stroke = "#58a6ff"; r = 6; }
+        body += `<circle cx="${sx}" cy="${sy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+        body += `<text x="${sx + 8}" y="${sy - 7}" fill="var(--text-primary)" font-size="10">${svgEscape(p.id)}</text>`;
+      }
+
+      // 7-point window indicator (highlight box around windowI)
+      if (windowI && windowJ) {
+        const a = pts.find((p) => p.id === windowI);
+        if (a) {
+          const ax = mapX(bbox, a.x), ay = mapY(bbox, a.y);
+          // approximate δ-rectangle in screen space using the strip halfWidth as δ
+          const halfW = snap.strip ? snap.strip.halfWidth : null;
+          if (halfW !== null && halfW !== undefined) {
+            const wPx = Math.abs(mapX(bbox, halfW) - mapX(bbox, 0));
+            const hPx = Math.abs(mapY(bbox, halfW) - mapY(bbox, 0)) * 2;
+            body += `<rect x="${ax - wPx}" y="${ay}" width="${wPx * 2}" height="${hPx}" fill="rgba(188,140,255,0.06)" stroke="rgba(188,140,255,0.55)" stroke-width="1" stroke-dasharray="3,3"/>`;
+            body += `<text x="${ax + wPx + 6}" y="${ay + 6}" fill="#bc8cff" font-size="11">window</text>`;
+          }
+        }
+      }
+
+      refsC.mainSvg.innerHTML = body;
+    }
+
+    function renderAxes(bbox) {
+      // Light grid + axis labels.
+      let s = "";
+      s += `<rect x="${VIZ.x0}" y="${VIZ.y0}" width="${VIZ.w}" height="${VIZ.h}" fill="none" stroke="var(--border)" stroke-width="1"/>`;
+      const gridX = 6, gridY = 4;
+      for (let i = 1; i < gridX; i += 1) {
+        const x = VIZ.x0 + (i / gridX) * VIZ.w;
+        s += `<line x1="${x}" y1="${VIZ.y0}" x2="${x}" y2="${VIZ.y0 + VIZ.h}" stroke="rgba(139,148,158,0.10)" stroke-width="1"/>`;
+      }
+      for (let i = 1; i < gridY; i += 1) {
+        const y = VIZ.y0 + (i / gridY) * VIZ.h;
+        s += `<line x1="${VIZ.x0}" y1="${y}" x2="${VIZ.x0 + VIZ.w}" y2="${y}" stroke="rgba(139,148,158,0.10)" stroke-width="1"/>`;
+      }
+      s += `<text x="${VIZ.x0}" y="${VIZ.y0 + VIZ.h + 16}" fill="var(--text-secondary)" font-size="11">x: ${fmt(bbox.minX)} → ${fmt(bbox.maxX)}</text>`;
+      s += `<text x="${VIZ.x0 + VIZ.w}" y="${VIZ.y0 + VIZ.h + 16}" text-anchor="end" fill="var(--text-secondary)" font-size="11">y: ${fmt(bbox.minY)} → ${fmt(bbox.maxY)}</text>`;
+      return s;
+    }
+
+    function renderTreeC(step) {
+      const meta = stateC.meta;
+      if (!meta.recursionTree || !meta.recursionTree.nodes.length) {
+        refsC.treeSvg.innerHTML = `<text x='550' y='115' text-anchor='middle' fill='var(--text-secondary)' font-size='13'>Recursion tree appears after Build Steps.</text>`;
+        return;
+      }
+      const nodes = step ? step.snapshot.treeSnapshot : meta.recursionTree.nodes;
+      const currentNode = step && step.snapshot ? step.snapshot.currentNode : null;
+
+      // Layout: BFS. Place each depth level on a row, distribute siblings horizontally.
+      const byDepth = {};
+      for (const n of nodes) {
+        if (!byDepth[n.depth]) byDepth[n.depth] = [];
+        byDepth[n.depth].push(n);
+      }
+      const depths = Object.keys(byDepth).map(Number).sort((a, b) => a - b);
+      const rowH = 200 / Math.max(1, depths.length);
+      const positions = {};
+      for (const d of depths) {
+        const row = byDepth[d];
+        const colW = 1080 / row.length;
+        row.forEach((n, i) => {
+          positions[n.id] = { x: 10 + colW * (i + 0.5), y: 18 + d * rowH };
+        });
+      }
+      let s = "";
+      // Edges parent->child
+      for (const n of nodes) {
+        if (n.parent === null || n.parent === undefined) continue;
+        const p = positions[n.parent], c = positions[n.id];
+        if (!p || !c) continue;
+        s += `<line x1="${p.x}" y1="${p.y + 14}" x2="${c.x}" y2="${c.y - 14}" stroke="var(--border)" stroke-width="1"/>`;
+      }
+      for (const n of nodes) {
+        const pos = positions[n.id];
+        if (!pos) continue;
+        const isCurrent = n.id === currentNode;
+        const fill = n.isLeaf ? "rgba(63,185,80,0.18)" : "rgba(88,166,255,0.18)";
+        const stroke = isCurrent ? "#bc8cff" : (n.isLeaf ? "#3fb950" : "#58a6ff");
+        const sw = isCurrent ? 2.5 : 1.4;
+        // Show IDs only at base-case leaves (n <= 3); internal nodes use "n=N" for clean uniform width.
+        const label = n.isLeaf ? `{${n.ptIds.join(",")}}` : `n=${n.ptIds.length}`;
+        const fontSize = 11;
+        // Estimate text width at font-size 11; pad both sides.
+        const estTextW = label.length * 6.4;
+        const w = Math.max(56, Math.min(170, estTextW + 18));
+        s += `<rect x="${pos.x - w/2}" y="${pos.y - 14}" width="${w}" height="28" rx="6" ry="6" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+        s += `<text x="${pos.x}" y="${pos.y + 4}" text-anchor="middle" fill="var(--text-primary)" font-size="${fontSize}" font-weight="${isCurrent ? 700 : 500}">${svgEscape(label)}</text>`;
+        if (n.localDist !== null && n.localDist !== undefined) {
+          s += `<text x="${pos.x}" y="${pos.y + 22}" text-anchor="middle" fill="var(--text-secondary)" font-size="10">δ=${fmt(n.localDist)}</text>`;
+        }
+      }
+      refsC.treeSvg.innerHTML = s;
+    }
+
+    function renderResultSummaryC() {
+      const meta = stateC.meta;
+      if (!meta.bestPair) {
+        refsC.cmpPair.textContent = "-";
+        refsC.cmpDist.textContent = "-";
+        refsC.cmpDC.textContent = "-";
+        refsC.cmpBrute.textContent = "-";
+        refsC.cmpReduction.textContent = "-";
+        refsC.cmpDepth.textContent = "-";
+        refsC.compareNote.textContent = "Build steps to compare D&C cost against the naive O(n²) baseline for the current point set.";
+        return;
+      }
+      refsC.cmpPair.textContent = `${meta.bestPair[0].id}-${meta.bestPair[1].id}`;
+      refsC.cmpDist.textContent = fmt(meta.bestDist, 4);
+      refsC.cmpDC.textContent = String(meta.dcCount);
+      refsC.cmpBrute.textContent = String(meta.bruteCount);
+      const reduction = meta.bruteCount === 0 ? 0 : (1 - meta.dcCount / meta.bruteCount) * 100;
+      refsC.cmpReduction.textContent = `${reduction.toFixed(1)}%`;
+      refsC.cmpReduction.className = reduction > 0 ? "comparison-value good" : "comparison-value warn";
+      refsC.cmpDepth.textContent = String(meta.depth);
+      refsC.compareNote.textContent = `n = ${meta.points.length}. D&C used ${meta.dcCount} comparisons vs ${meta.bruteCount} for brute force (${reduction.toFixed(1)}% fewer). Recursion depth = ${meta.depth}.`;
+    }
+
+    function renderStripBoxC(step) {
+      if (!step || !step.snapshot.strip) {
+        refsC.stripBody.innerHTML = "Build steps to see how the merge step trims candidates to a thin vertical strip and uses the 7-point pigeonhole bound.";
+        return;
+      }
+      const s = step.snapshot.strip;
+      refsC.stripBody.innerHTML = `Strip centered at <strong>x = ${fmt(s.x)}</strong>, half-width <strong>δ = ${fmt(s.halfWidth)}</strong>. Survivors: ${s.ids.length} point${s.ids.length === 1 ? "" : "s"} — {${s.ids.join(", ")}}. Sorted by y; each point checks at most 7 forward neighbours, since at most 7 points can fit inside a δ × 2δ rectangle without violating the δ-min spacing on each side.`;
+    }
+
+    function renderProblemContextC() {
+      const meta = stateC.meta;
+      if (!meta.bestPair) {
+        refsC.problemBox.innerHTML = `<div class="insight-title">Computational Problem Context</div><div>Build steps to generate a concrete problem statement and algorithm fit.</div>`;
+        return;
+      }
+      const n = meta.points.length;
+      refsC.problemBox.innerHTML = `
+        <div class="insight-title">Computational Problem Context</div>
+        <div><strong>Problem:</strong> closest pair of ${n} points in the plane.</div>
+        <div style="margin-top: 6px;"><strong>Domain examples:</strong> spatial collision proximity in physics engines, k-nearest preprocessing, dispatch routing where two events are too close to handle independently.</div>
+        <div style="margin-top: 6px;"><strong>Why D&amp;C:</strong> reduces from O(n²) brute force to O(n log n). For n = ${n}, that is ${meta.dcCount} comparisons instead of ${meta.bruteCount}.</div>
+      `;
+    }
+
+    function renderComplexityDepthC() {
+      const meta = stateC.meta;
+      if (!meta.bestPair) {
+        refsC.depthBox.innerHTML = `<div class="insight-title">Complexity and Depth Reasoning</div><div>Recurrence T(n) = 2·T(n/2) + O(n) (master theorem case 2) and recursion-depth analysis will appear after Build Steps.</div>`;
+        return;
+      }
+      const n = meta.points.length;
+      const expectedDepth = Math.ceil(Math.log2(Math.max(2, n)));
+      refsC.depthBox.innerHTML = `
+        <div class="insight-title">Complexity and Depth Reasoning</div>
+        <div><strong>Recurrence:</strong> T(n) = 2·T(n/2) + O(n). Master theorem case 2 → <strong>T(n) = O(n log n)</strong>.</div>
+        <div style="margin-top: 6px;"><strong>For n = ${n}:</strong> expected depth ≈ ⌈log₂ n⌉ = ${expectedDepth}. Actual depth observed: ${meta.depth}.</div>
+        <div style="margin-top: 6px;"><strong>Lower bound:</strong> Ω(n log n) by element-uniqueness in the algebraic decision-tree model — so this matches the optimum.</div>
+      `;
+    }
+
+    function renderStepC(index, shouldTrackHistory = true) {
+      if (index < 0 || index >= stateC.totalSteps) return;
+      stateC.currentStep = index;
+      const step = stateC.steps[index];
+      renderStatsC(step);
+      renderPseudocodeC(step.pseudoLine);
+      renderExplanationC(step);
+      renderMainSvgC(step);
+      renderTreeC(step);
+      renderStripBoxC(step);
+      renderResultSummaryC();
+      renderProblemContextC();
+      renderComplexityDepthC();
+      renderLegendC();
+      refsC.vizCaption.textContent = step.detail || "";
+      if (shouldTrackHistory) pushHistoryC(step);
+      renderHistoryC();
+      updateControlsC();
+    }
+
+    function stopTimerC() {
+      if (stateC.timer) { clearInterval(stateC.timer); stateC.timer = null; }
+    }
+
+    function startPlaybackTimerC() {
+      stopTimerC();
+      const baseDelay = 800;
+      const delay = baseDelay / stateC.speed;
+      stateC.timer = setInterval(() => {
+        if (stateC.currentStep + 1 >= stateC.totalSteps) {
+          stopTimerC();
+          stateC.status = "done";
+          updateControlsC();
+          return;
+        }
+        renderStepC(stateC.currentStep + 1, true);
+      }, delay);
+    }
+
+    function playC() {
+      if (stateC.status === "playing" || !stateC.totalSteps) return;
+      if (stateC.currentStep >= stateC.totalSteps - 1) return;
+      stateC.status = "playing";
+      updateControlsC();
+      startPlaybackTimerC();
+    }
+
+    function stepForwardC() {
+      if (!stateC.totalSteps) return;
+      if (stateC.currentStep + 1 >= stateC.totalSteps) {
+        stateC.status = "done";
+        updateControlsC();
+        return;
+      }
+      renderStepC(stateC.currentStep + 1, true);
+      if (stateC.currentStep + 1 >= stateC.totalSteps) stateC.status = "done";
+      else stateC.status = "ready";
+      updateControlsC();
+    }
+
+    function pauseC() {
+      if (stateC.status !== "playing") return;
+      stopTimerC();
+      stateC.status = "paused";
+      updateControlsC();
+    }
+
+    function resetC() {
+      stopTimerC();
+      stateC.status = "idle";
+      stateC.steps = [];
+      stateC.totalSteps = 0;
+      stateC.currentStep = 0;
+      stateC.history = [];
+      stateC.counters = { comparisons: 0, recursiveCalls: 0, stripPoints: 0 };
+      stateC.meta.bestPair = null;
+      stateC.meta.bestDist = null;
+      stateC.meta.recursionTree = null;
+      stateC.meta.depth = 0;
+      stateC.meta.dcCount = 0;
+      showErrorC([]);
+      renderStatsC(null);
+      renderPseudocodeC(-1);
+      renderExplanationC(null);
+      renderMainSvgC(null);
+      renderTreeC(null);
+      renderStripBoxC(null);
+      renderResultSummaryC();
+      renderProblemContextC();
+      renderComplexityDepthC();
+      renderLegendC();
+      refsC.vizCaption.textContent = "Build steps to begin.";
+      renderHistoryC();
+      updateControlsC();
+    }
+
+    function jumpToStepC(index) {
+      if (index < 0 || index >= stateC.totalSteps) return;
+      stopTimerC();
+      stateC.status = (index >= stateC.totalSteps - 1) ? "done" : "ready";
+      renderStepC(index, false);
+      updateControlsC();
+    }
+
+    function loadPointsFromInput() {
+      const txt = refsC.pointsInput.value;
+      const { points, issues } = parsePoints(txt);
+      if (issues.length) { showErrorC(issues); return null; }
+      if (points.length < 2) { showErrorC(["Need at least 2 points to define a closest pair."]); return null; }
+      if (points.length > 50) { showErrorC([`Too many points (${points.length}). Cap is 50 to keep the visualization readable.`]); return null; }
+      showErrorC([]);
+      return reindexPoints(points);
+    }
+
+    function buildStepsC() {
+      try {
+        stopTimerC();
+        showErrorC([]);
+        const pts = loadPointsFromInput();
+        if (!pts) return;
+        stateC.meta.points = pts;
+        stateC.meta.bbox = computeBBox(pts);
+        const built = buildClosestPairSteps({ points: pts });
+        if (!built || !Array.isArray(built.steps) || built.steps.length === 0) {
+          showErrorC(["Build failed: no steps were produced."]);
+          return;
+        }
+        stateC.steps = built.steps;
+        stateC.totalSteps = built.steps.length;
+        stateC.currentStep = 0;
+        stateC.speed = SPEED_MAP[Number(refsC.speedSlider.value)];
+        stateC.meta = Object.assign({}, stateC.meta, built.meta);
+        stateC.history = [];
+        stateC.status = "ready";
+        renderStepC(0, true);
+        updateControlsC();
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        showErrorC([`Build failed with runtime error: ${msg}`]);
+      }
+    }
+
+    function clearAllC() {
+      if (stateC.status === "playing") return;
+      refsC.pointsInput.value = "";
+      stateC.meta.points = [];
+      resetC();
+      renderMainSvgC(null);
+    }
+
+    function loadIntoInputC(points) {
+      refsC.pointsInput.value = pointsToText(points);
+      stateC.meta.points = reindexPoints(points);
+      stateC.meta.bbox = computeBBox(stateC.meta.points);
+      resetC();
+      renderMainSvgC(null);
+    }
+
+    function applyPresetC(idx) {
+      if (stateC.status === "playing") return;
+      let pts;
+      if (idx === 1) {
+        pts = [
+          { x: 1, y: 1 }, { x: 5, y: 9 }, { x: 8, y: 7 }, { x: 11, y: 6 },
+          { x: 14, y: 3 }, { x: 18, y: 12 }, { x: 22, y: 5 }, { x: 25, y: 8 }
+        ];
+      } else if (idx === 2) {
+        // Closest pair entirely within the left half.
+        pts = [
+          { x: 1, y: 1 }, { x: 1.4, y: 1.3 }, { x: 4, y: 8 }, { x: 7, y: 12 }, { x: 11, y: 4 },
+          { x: 14, y: 9 }, { x: 18, y: 14 }, { x: 22, y: 6 }, { x: 26, y: 11 }, { x: 30, y: 3 }
+        ];
+      } else if (idx === 3) {
+        pts = [];
+        for (let i = 0; i < 4; i += 1) for (let j = 0; j < 4; j += 1) {
+          pts.push({ x: i * 5 + 2, y: j * 5 + 2 });
+        }
+      } else if (idx === 4) {
+        pts = [];
+        for (let i = 0; i < 20; i += 1) {
+          pts.push({ x: Math.round(Math.random() * 60 * 10) / 10, y: Math.round(Math.random() * 40 * 10) / 10 });
+        }
+      }
+      loadIntoInputC(pts);
+    }
+
+    function randomizePointsC() {
+      if (stateC.status === "playing") return;
+      let n = Math.floor(Number(refsC.randomCount.value));
+      if (!Number.isFinite(n)) n = 20;
+      n = Math.max(3, Math.min(50, n));
+      const pts = [];
+      for (let i = 0; i < n; i += 1) {
+        pts.push({ x: Math.round(Math.random() * 60 * 10) / 10, y: Math.round(Math.random() * 40 * 10) / 10 });
+      }
+      loadIntoInputC(pts);
+    }
+
+    function loadButtonC() {
+      if (stateC.status === "playing") return;
+      const pts = loadPointsFromInput();
+      if (!pts) return;
+      stateC.meta.points = pts;
+      stateC.meta.bbox = computeBBox(pts);
+      resetC();
+      renderMainSvgC(null);
+    }
+
+    function bindCanvasClickC() {
+      refsC.mainSvg.addEventListener("click", (ev) => {
+        if (stateC.status === "playing") return;
+        if (refsC.clickMode.value !== "add") return;
+        // Use viewBox math to translate client coords to data coords.
+        const svgEl = refsC.mainSvg;
+        const rect = svgEl.getBoundingClientRect();
+        const vbx = (ev.clientX - rect.left) / rect.width * 1100;
+        const vby = (ev.clientY - rect.top) / rect.height * 460;
+        // Only count clicks inside plot area.
+        if (vbx < VIZ.x0 || vbx > VIZ.x0 + VIZ.w || vby < VIZ.y0 || vby > VIZ.y0 + VIZ.h) return;
+        const bbox = stateC.meta.points.length ? stateC.meta.bbox : { minX: 0, maxX: 60, minY: 0, maxY: 40 };
+        const x = Math.round(unmapX(bbox, vbx) * 10) / 10;
+        const y = Math.round(unmapY(bbox, vby) * 10) / 10;
+        const newPts = clonePoints(stateC.meta.points);
+        newPts.push({ id: `P${newPts.length}`, x, y });
+        loadIntoInputC(newPts);
+      });
+    }
+
+    function bindEventsC() {
+      refsC.speedSlider.addEventListener("input", () => {
+        const speed = SPEED_MAP[Number(refsC.speedSlider.value)];
+        stateC.speed = speed;
+        refsC.speedLabel.textContent = `${speed}x`;
+        if (stateC.status === "playing") startPlaybackTimerC();
+      });
+      refsC.buildBtn.addEventListener("click", buildStepsC);
+      refsC.stepBtn.addEventListener("click", stepForwardC);
+      refsC.playBtn.addEventListener("click", playC);
+      refsC.pauseBtn.addEventListener("click", pauseC);
+      refsC.resetBtn.addEventListener("click", resetC);
+      refsC.loadBtn.addEventListener("click", loadButtonC);
+      refsC.clearBtn.addEventListener("click", clearAllC);
+      refsC.randomizeBtn.addEventListener("click", randomizePointsC);
+      refsC.preset1.addEventListener("click", () => applyPresetC(1));
+      refsC.preset2.addEventListener("click", () => applyPresetC(2));
+      refsC.preset3.addEventListener("click", () => applyPresetC(3));
+      refsC.preset4.addEventListener("click", () => applyPresetC(4));
+      bindCanvasClickC();
+    }
+
+    function initialRenderC() {
+      initPseudocodeC();
+      refsC.speedLabel.textContent = `${SPEED_MAP[Number(refsC.speedSlider.value)]}x`;
+      const initial = loadPointsFromInput();
+      if (initial) {
+        stateC.meta.points = initial;
+        stateC.meta.bbox = computeBBox(initial);
+      }
+      renderLegendC();
+      renderStatsC(null);
+      renderPseudocodeC(-1);
+      renderExplanationC(null);
+      renderMainSvgC(null);
+      renderTreeC(null);
+      renderStripBoxC(null);
+      renderResultSummaryC();
+      renderProblemContextC();
+      renderComplexityDepthC();
+      renderHistoryC();
+      updateControlsC();
+    }
+
+    bindEventsC();
+    initialRenderC();
+
+    // Cross-algorithm keyboard shortcuts: 1-4 jump to a lesson.
+    document.addEventListener("keydown", function (e) {
+      if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var map = { "1": "strassen.html", "2": "part2_extended_euclidean.html", "3": "part3_closest_pair.html", "4": "part4_metric_tsp.html" };
+      if (map[e.key]) { window.location.href = map[e.key]; }
+    });
+
+    // Floating pseudocode tooltip: follows the cursor instead of overflowing the panel.
+    (function () {
+      var panel = document.querySelector(".pseudocode-panel");
+      if (!panel) return;
+      panel.querySelectorAll(".tooltip").forEach(function (el) { el.style.display = "none"; });
+
+      var floater = document.getElementById("__pseudoTip");
+      if (!floater) {
+        floater = document.createElement("div");
+        floater.id = "__pseudoTip";
+        floater.style.cssText = "position: fixed; pointer-events: none; background: var(--bg-tertiary); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 12px; color: var(--text-primary); z-index: 9999; max-width: 360px; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.5); opacity: 0; transition: opacity 120ms ease; transform: translate(-50%, calc(-100% - 12px)); white-space: normal;";
+        document.body.appendChild(floater);
+      }
+
+      panel.addEventListener("mousemove", function (ev) {
+        var line = ev.target.closest && ev.target.closest(".pseudo-line");
+        if (!line) { floater.style.opacity = "0"; return; }
+        var tipEl = line.querySelector(".tooltip");
+        var text = tipEl ? tipEl.textContent.trim() : "";
+        if (!text) { floater.style.opacity = "0"; return; }
+        floater.textContent = text;
+        var x = ev.clientX;
+        var y = ev.clientY - 6;
+        var margin = 8;
+        var w = floater.offsetWidth || 280;
+        if (x - w / 2 < margin) x = w / 2 + margin;
+        if (x + w / 2 > window.innerWidth - margin) x = window.innerWidth - margin - w / 2;
+        floater.style.left = x + "px";
+        floater.style.top = y + "px";
+        floater.style.opacity = "1";
+      });
+
+      panel.addEventListener("mouseleave", function () { floater.style.opacity = "0"; });
+    })();
+  </script>
+</body>
+</html>

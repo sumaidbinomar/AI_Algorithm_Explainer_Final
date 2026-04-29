@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BSD 404 Algorithms II - Interactive teaching tool for Part 4: 2-Approximation for Metric TSP" />
+  <title>BSD 404 - Part 4: 2-Approximation for Metric TSP</title>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --border: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --accent-blue: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-red: #f85149;
+      --accent-yellow: #d29922;
+      --accent-purple: #bc8cff;
+      --accent-orange: #ffa657;
+      --accent-teal: #39d353;
+      --highlight-line: #1f2937;
+      --shadow: rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 14px;
+      background: linear-gradient(140deg, #0d1117 0%, #111a25 45%, #0d1117 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    #app-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(22, 27, 34, 0.9);
+      backdrop-filter: blur(6px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .subhead {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .part-chip {
+      border: 1px solid rgba(88, 166, 255, 0.5);
+      color: var(--accent-blue);
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: rgba(88, 166, 255, 0.1);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .header-student {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      white-space: nowrap;
+      align-self: center;
+      text-align: right;
+      padding-top: 2px;
+    }
+
+    .header-tabs {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 20px 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      width: auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: linear-gradient(180deg, #253247, #1d2738);
+      border: 1px solid #3a4a65;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .tab-btn.active {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.18);
+      background: linear-gradient(180deg, #2e4e79, #244061);
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .layout {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      max-width: 1600px;
+      margin: 12px auto 16px;
+      padding: 0 16px;
+      align-items: flex-start;
+    }
+
+    .left-panel {
+      width: 400px;
+      min-width: 360px;
+      flex-shrink: 0;
+      border-right: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: transparent;
+    }
+
+    .right-panel {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto auto;
+      gap: 12px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(22, 27, 34, 0.85);
+      box-shadow: 0 10px 24px var(--shadow);
+      transition: opacity 150ms ease;
+    }
+
+    .panel-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .panel-body {
+      padding: 12px;
+    }
+
+    .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    input,
+    select,
+    button,
+    textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+      font: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+    }
+
+    button {
+      cursor: pointer;
+      background: linear-gradient(180deg, #253247, #1d2738);
+      border-color: #3a4a65;
+      font-weight: 600;
+    }
+
+    button:hover {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.15);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      border-radius: 999px;
+      font-size: 12px;
+      padding: 7px 10px;
+      background: linear-gradient(180deg, #27303d, #1d2633);
+      border-color: #384659;
+    }
+
+    .playback-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(64px, 1fr));
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #2a4d7f, #233b5f);
+      border-color: #4b75b3;
+    }
+
+    .btn-warn {
+      background: linear-gradient(180deg, #5f4a22, #483817);
+      border-color: #8f6f2f;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #633031, #4d2526);
+      border-color: #9d4949;
+    }
+
+    button:disabled,
+    .disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .small-note {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .status-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-counter {
+      font-size: 13px;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: rgba(13, 17, 23, 0.4);
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      background: rgba(139, 148, 158, 0.1);
+      min-width: 80px;
+      text-align: center;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .viz-wrap {
+      padding: 12px;
+    }
+
+    .viz-meta {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .coord-chip {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.55);
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 6px 8px;
+      line-height: 1.3;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+    }
+
+    .coord-chip strong {
+      color: var(--text-primary);
+      margin-right: 6px;
+    }
+
+    #simplexSvg {
+      width: 100%;
+      height: auto;
+      background: radial-gradient(circle at 70% 20%, #1b2638 0%, #161b22 45%, #121820 100%);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    #s3_protocolSvg,
+    #s3_mixSvg {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 15%, #17283a 0%, #141d29 50%, #121820 100%);
+    }
+
+    .dlp-box {
+      border: 1px solid rgba(248, 81, 73, 0.6);
+      border-radius: 8px;
+      background: rgba(248, 81, 73, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .modexp-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 240px;
+    }
+
+    .modexp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+    }
+
+    .modexp-table th,
+    .modexp-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .modexp-table thead th {
+      position: sticky;
+      top: 0;
+      background: #1f2732;
+      z-index: 1;
+    }
+
+    .modexp-active {
+      background: rgba(88, 166, 255, 0.16);
+    }
+
+    .tableau-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .tableau {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 13px;
+      background: var(--bg-secondary);
+    }
+
+    .tableau th,
+    .tableau td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: center;
+      transition: background 180ms ease;
+      min-width: 48px;
+    }
+
+    .tableau thead th {
+      background: #1f2732;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .z-row td {
+      border-top: 2px solid #4f5d73;
+    }
+
+    .pivot-col {
+      background: rgba(88, 166, 255, 0.18);
+    }
+
+    .pivot-row td {
+      background: rgba(255, 166, 87, 0.14);
+    }
+
+    .pivot-cell {
+      background: rgba(210, 153, 34, 0.35) !important;
+      border-color: var(--accent-yellow) !important;
+      box-shadow: inset 0 0 0 2px rgba(210, 153, 34, 0.55);
+    }
+
+    .flash {
+      animation: flashCell 340ms ease;
+    }
+
+    @keyframes flashCell {
+      0% {
+        background: rgba(63, 185, 80, 0.45);
+      }
+      100% {
+        background: inherit;
+      }
+    }
+
+    .pulse {
+      animation: pulseVertex 1.15s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes pulseVertex {
+      0% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.25); }
+      100% { opacity: 0.35; transform: scale(1); }
+    }
+
+    .pseudocode-panel {
+      max-height: 240px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-tertiary);
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 13px;
+    }
+
+    .pseudo-line {
+      position: relative;
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 10px;
+      padding: 6px 10px;
+      border-left: 3px solid transparent;
+      transition: background 100ms ease;
+    }
+
+    .pseudo-line:hover {
+      background: rgba(88, 166, 255, 0.08);
+    }
+
+    .line-num {
+      color: var(--text-secondary);
+      text-align: right;
+      user-select: none;
+    }
+
+    .active-line {
+      background: var(--highlight-line);
+      border-left-color: var(--accent-blue);
+    }
+
+    .tooltip {
+      display: none;
+      position: absolute;
+      top: -2px;
+      left: calc(100% + 8px);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-primary);
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .pseudo-line:hover .tooltip {
+      display: block;
+    }
+
+    .explanation-box {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.08);
+      padding: 10px;
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .explanation-body {
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    code {
+      background: rgba(13, 17, 23, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.6);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .history-wrapper {
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .history-table th,
+    .history-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .history-table thead th {
+      position: sticky;
+      top: 0;
+      background: #1f2732;
+      z-index: 1;
+    }
+
+    .history-table tr {
+      cursor: pointer;
+    }
+
+    .history-table tr:hover {
+      background: rgba(88, 166, 255, 0.12);
+    }
+
+    .history-active {
+      border-left: 3px solid var(--accent-blue);
+      background: rgba(88, 166, 255, 0.16);
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 8px;
+      border: 1px solid rgba(248, 81, 73, 0.7);
+      background: rgba(248, 81, 73, 0.12);
+      color: #ffd5d2;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .constraint-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: rgba(13, 17, 23, 0.4);
+      margin-bottom: 8px;
+    }
+
+    .constraint-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .constraint-actions button {
+      width: auto;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .edu-section {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.45);
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .edu-title {
+      cursor: default;
+      font-weight: 700;
+      padding: 10px;
+      border-bottom: 1px solid transparent;
+    }
+
+    details[open] .edu-title {
+      border-bottom-color: var(--border);
+    }
+
+    .edu-body {
+      padding: 10px;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .concept-box {
+      border: 1px solid rgba(63, 185, 80, 0.6);
+      border-radius: 8px;
+      background: rgba(63, 185, 80, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    .concept-title {
+      color: var(--accent-green);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .worked-box {
+      border: 1px solid rgba(210, 153, 34, 0.6);
+      border-radius: 8px;
+      background: rgba(210, 153, 34, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+
+    .insight-box {
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .insight-title {
+      color: var(--accent-blue);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .comparison-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.52);
+      padding: 8px;
+    }
+
+    .comparison-title {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 5px;
+    }
+
+    .comparison-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .comparison-value.good {
+      color: var(--accent-green);
+    }
+
+    .comparison-value.warn {
+      color: var(--accent-yellow);
+    }
+
+    .parallel-control-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mini-note {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    .test-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .test-summary {
+      margin-top: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .attack-box {
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .duality-box {
+      border: 1px solid rgba(57, 211, 83, 0.6);
+      border-radius: 8px;
+      background: rgba(57, 211, 83, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .duality-ok {
+      color: var(--accent-green);
+      font-weight: 700;
+    }
+
+    .algo-overview-wrap {
+      max-width: 1600px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+
+    .algo-overview {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: linear-gradient(140deg, rgba(22, 27, 34, 0.92) 0%, rgba(19, 29, 43, 0.92) 55%, rgba(13, 17, 23, 0.92) 100%);
+      box-shadow: 0 10px 24px var(--shadow);
+      overflow: hidden;
+    }
+
+    .algo-overview-summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      font-weight: 700;
+      border-bottom: 1px solid transparent;
+    }
+
+    .overview-toggle {
+      border: 1px solid #4b75b3;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: rgba(88, 166, 255, 0.12);
+      line-height: 1;
+      user-select: none;
+    }
+
+    .overview-toggle::before {
+      content: "Expand";
+    }
+
+    .algo-overview[open] .overview-toggle::before {
+      content: "Collapse";
+    }
+
+    .algo-overview-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .algo-overview[open] .algo-overview-summary {
+      border-bottom-color: var(--border);
+    }
+
+    .algo-overview-body {
+      padding: 14px;
+    }
+
+    .algo-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .algo-overview-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(13, 17, 23, 0.52);
+      padding: 10px;
+    }
+
+    .algo-overview-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      color: var(--accent-blue);
+    }
+
+    .algo-overview-card p {
+      margin: 0;
+      color: var(--text-primary);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .header-inner {
+        align-items: flex-start;
+      }
+
+      .header-student {
+        white-space: normal;
+        text-align: left;
+        align-self: flex-start;
+        padding-top: 0;
+      }
+
+      .algo-overview-wrap {
+        margin-top: 12px;
+        padding: 0 12px;
+      }
+
+      .algo-overview-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .layout {
+        flex-direction: column;
+        margin: 10px auto 14px;
+        padding: 0 12px;
+      }
+
+      .header-tabs {
+        padding: 0 12px 12px;
+      }
+
+      .left-panel {
+        width: 100%;
+        min-width: 0;
+        max-height: none;
+        border-bottom: none;
+      }
+
+      .right-panel {
+        max-height: none;
+      }
+
+      .tooltip {
+        left: 6px;
+        top: 100%;
+        margin-top: 4px;
+      }
+
+      .viz-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="app-header">
+    <div class="header-inner">
+      <div>
+        <div class="title-row">
+          <h1 id="activeMainTitle">2-Approximation for Metric TSP</h1>
+          <div class="part-chip" id="activePartChip">CLO-5</div>
+        </div>
+        <div class="subhead" id="activeSubhead">BSD 404 - Algorithms II | Dr. Arash Kermani | Approximation Algorithms</div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; align-self: center;">
+        <div class="header-student" id="studentInfo">Student: Sumaid Bin Omar | ID: 20220001454</div>
+        <a href="index.html" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(88, 166, 255, 0.45); background: rgba(88, 166, 255, 0.1); color: #58a6ff; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background 180ms ease, border-color 180ms ease;" onmouseover="this.style.background='rgba(88, 166, 255, 0.18)'; this.style.borderColor='rgba(88, 166, 255, 0.7)';" onmouseout="this.style.background='rgba(88, 166, 255, 0.1)'; this.style.borderColor='rgba(88, 166, 255, 0.45)';">← Back to Home</a>
+      </div>
+    </div>
+    <div class="header-tabs">
+      <a href="strassen.html" class="tab-btn" style="text-decoration: none; display: inline-block;">Part 1: Strassen's Fast Matrix Multiplication</a>
+      <a href="part2_extended_euclidean.html" class="tab-btn" style="text-decoration: none; display: inline-block;">Part 2: Extended Euclidean &amp; Modular Inverse</a>
+      <a href="part3_closest_pair.html" class="tab-btn" style="text-decoration: none; display: inline-block;">Part 3: Closest Pair of Points (Divide &amp; Conquer)</a>
+      <a href="part4_metric_tsp.html" class="tab-btn active" style="text-decoration: none; display: inline-block;">Part 4: 2-Approximation for Metric TSP</a>
+    </div>
+  </header>
+
+  <div id="tab-part4" class="tab-section active">
+    <section class="algo-overview-wrap">
+      <details class="algo-overview" open>
+        <summary class="algo-overview-summary">
+          <span>Part 4: 2-Approximation for Metric TSP</span>
+          <span class="overview-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="algo-overview-body">
+          <div class="algo-overview-grid">
+            <article class="algo-overview-card">
+              <h3>What It Solves</h3>
+              <p>The Travelling Salesman Problem on a metric graph: given n cities with edge weights satisfying the triangle inequality, find a Hamiltonian tour of minimum total cost. Exact TSP is NP-hard, but the metric version admits a constant-factor approximation.</p>
+            </article>
+            <article class="algo-overview-card">
+              <h3>How It Works</h3>
+              <p>Build a Minimum Spanning Tree T, take a DFS preorder walk of T (cost = 2·MST since each tree edge is used twice), then shortcut repeated visits using the triangle inequality. The resulting Hamiltonian tour costs at most 2·MST ≤ 2·OPT.</p>
+            </article>
+            <article class="algo-overview-card">
+              <h3>When To Use It</h3>
+              <p>When you need a fast, provable bound for routing on Euclidean / metric inputs: VLSI tour planning, vehicle dispatch, drone delivery loops, robot pickup orders. Christofides improves to 3/2-approximation but is harder; MST-based 2-approx is simpler and faster.</p>
+            </article>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section class="algo-overview-wrap">
+      <details class="algo-overview" open>
+        <summary class="algo-overview-summary">
+          <span>Educational Content &amp; Learning Guide</span>
+          <span class="overview-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="algo-overview-body">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="insight-box" id="t_problemBox">
+                <div class="insight-title">Computational Problem Context</div>
+                <div>Build steps to generate a concrete problem statement and algorithm fit.</div>
+              </div>
+              <div class="concept-box">
+                <div class="concept-title">Key Insight: Triangle Inequality &amp; Shortcutting</div>
+                <div>For any u, v, w: d(u, w) ≤ d(u, v) + d(v, w). When the DFS walk revisits a city, replacing the detour with a direct edge can only shrink (or equal) the path. So shortcutting never increases cost.</div>
+              </div>
+              <div class="concept-box" style="border-color: rgba(210,153,34,0.6); background: rgba(210,153,34,0.10);">
+                <div class="concept-title" style="color: var(--accent-yellow);">Why MST &le; OPT &mdash; Spanning Tree from the Optimal Tour</div>
+                <div>The MST cost is a <strong>lower bound</strong> on the optimal tour cost. Proof: take any optimal Hamiltonian tour and remove a single edge &mdash; what remains is a Hamiltonian path that visits every city, which is itself a spanning tree (n vertices connected by n&minus;1 edges). So MST &le; (OPT &minus; one edge) &le; OPT. This single inequality is what lets us anchor the approximation: any algorithm that produces Tour &le; 2&middot;MST automatically gives Tour &le; 2&middot;OPT, no matter what OPT actually is.</div>
+              </div>
+              <div class="concept-box" style="border-color: rgba(88, 166, 255, 0.55); background: rgba(88, 166, 255, 0.08);">
+                <div class="concept-title" style="color: var(--accent-blue);">Why Tour &le; 2&middot;MST &mdash; DFS Walks Every Edge Twice</div>
+                <div>A preorder DFS of the MST traverses every tree edge <strong>exactly twice</strong> &mdash; once going down (descend) and once coming back (backtrack). So the total walk cost is exactly 2&middot;MST. The shortcut step then replaces revisits of already-seen cities with direct edges; by the triangle inequality each direct edge is &le; the detour through the intermediate cities, so the resulting Hamiltonian tour satisfies <strong>Tour &le; Walk = 2&middot;MST</strong>. Chaining this with MST &le; OPT gives the headline result <strong>Tour &le; 2&middot;OPT</strong> &mdash; the 2-approximation guarantee.</div>
+              </div>
+              <div class="concept-box" style="border-color: rgba(188, 140, 255, 0.55); background: rgba(188, 140, 255, 0.08);">
+                <div class="concept-title" style="color: var(--accent-purple);">Christofides Improves the Bound to 3/2 &mdash; But Is Much Harder</div>
+                <div>Christofides (1976) tightens this 2-approximation to <strong>3/2-approximation</strong> by replacing the DFS walk with a smarter even-degree construction: build the MST T, find the set V<sub>odd</sub> of vertices that have odd degree in T, then add a <strong>minimum-weight perfect matching</strong> M on V<sub>odd</sub>. The graph T &cup; M has all even degrees, so an Eulerian circuit exists; shortcut it (triangle inequality) to a Hamiltonian tour. The matching adds at most &frac12;&middot;OPT, giving Tour &le; MST + &frac12;&middot;OPT &le; (3/2)&middot;OPT. The cost: minimum-weight perfect matching is O(n<sup>3</sup>) &mdash; far heavier than the O(n<sup>2</sup>) Prim + O(n) DFS used here. The 3/2 bound stood as the best known polynomial-time approximation for over 40 years, beaten only in 2020 by an extremely small margin.</div>
+              </div>
+              <div class="insight-box" id="t_depthBox">
+                <div class="insight-title">Complexity and Depth Reasoning</div>
+                <div>Recurrence: O(n²) Prim + O(n) DFS + O(n) shortcut = O(n²) total. Comparison with brute-force O(n!) optimal tour appears after Build Steps.</div>
+              </div>
+              <section class="edu-section" style="margin-top: 10px;">
+                <div class="edu-title">Worked Example (4-city square)</div>
+                <div class="worked-box">A=(0,0)  B=(4,0)  C=(4,3)  D=(0,3)
+Distances: |AB|=4, |BC|=3, |CD|=4, |DA|=3, |AC|=5, |BD|=5
+MST: A-B(4), B-C(3), A-D(3)  -> total 10
+DFS walk from A: A → B → C → B → A → D → A   (length = 2·MST = 20)
+Shortcut: A → B → C → D → A   (Tour cost = 4+3+4+3 = 14)
+Optimal tour: A → B → C → D → A  cost 14 (this preset's ratio is exactly 1.0)
+Bound: Tour=14 ≤ 2·MST=20 ≤ 2·OPT=28. The 2-approximation holds.</div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </details>
+    </section>
+    <main class="layout">
+      <aside class="left-panel">
+        <section class="panel">
+          <div class="panel-header">Cities Input</div>
+          <div class="panel-body">
+            <div class="small-note">Type one city per line as <code>x,y</code> or <code>x y</code>, or click on the canvas to place cities (right-click removes the nearest city). Cities are labelled C0, C1, …</div>
+
+            <div style="margin-top: 8px;">
+              <label class="label" for="t_pointsInput">Cities</label>
+              <textarea id="t_pointsInput" rows="6" style="font-family: 'Consolas', 'Monaco', 'Courier New', monospace; resize: vertical;">0, 0
+4, 0
+4, 3
+0, 3</textarea>
+            </div>
+
+            <div style="margin-top: 8px;" class="grid-2">
+              <button type="button" id="t_loadBtn">Load Cities</button>
+              <button type="button" id="t_clearBtn" class="btn-danger">Clear All</button>
+            </div>
+
+            <div style="margin-top: 10px;" class="grid-2">
+              <div>
+                <label class="label" for="t_clickMode">Canvas Click Mode</label>
+                <select id="t_clickMode">
+                  <option value="off">Off</option>
+                  <option value="add">Add (right-click removes)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="t_randomCount">Randomize N</label>
+                <input type="number" id="t_randomCount" min="3" max="20" value="8" />
+              </div>
+            </div>
+
+            <div style="margin-top: 6px;">
+              <button type="button" id="t_randomizeBtn">Randomize Cities</button>
+            </div>
+
+            <div style="margin-top: 10px;" class="label">Preset Examples</div>
+            <div class="preset-row">
+              <button class="preset-btn" type="button" id="t_preset1" title="Triangle (n=3, ratio=1)">Triangle</button>
+              <button class="preset-btn" type="button" id="t_preset2" title="4-city square">Square</button>
+              <button class="preset-btn" type="button" id="t_preset3" title="Random 8 cities">Random 8</button>
+              <button class="preset-btn" type="button" id="t_preset4" title="Star pattern (1 hub + 6 spokes)">Star 7</button>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <label class="label" for="t_speedSlider">Speed: <span id="t_speedLabel">1x</span></label>
+              <input type="range" min="0" max="4" step="1" value="2" id="t_speedSlider" />
+            </div>
+
+            <div style="margin-top: 10px;" class="playback-row">
+              <button type="button" class="btn-primary" id="t_buildBtn">Build Steps</button>
+              <button type="button" id="t_stepBtn">Step</button>
+              <button type="button" id="t_playBtn">Play</button>
+              <button type="button" class="btn-warn" id="t_pauseBtn">Pause</button>
+              <button type="button" class="btn-danger" id="t_resetBtn">Reset</button>
+            </div>
+
+            <div class="status-wrap" style="margin-top: 10px;">
+              <div class="step-counter">Step <span id="t_stepCurrent">0</span> / <span id="t_stepTotal">0</span></div>
+              <div class="status-badge" id="t_statusBadge">Idle</div>
+            </div>
+
+            <div class="error-box" id="t_errorBox"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Live Statistics</div>
+          <div class="panel-body">
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-value" id="t_cntEdges">0</div>
+                <div class="stat-label">MST Edges Added</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="t_cntDist">0</div>
+                <div class="stat-label">Distance Evaluations</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="t_cntWalk">0</div>
+                <div class="stat-label">Walk Length</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="right-panel">
+        <section class="panel">
+          <div class="panel-header">
+            <span>2D Plane &mdash; Cities, MST, DFS Walk, Shortcut Tour</span>
+            <span class="small-note" id="t_vizCaption">Build steps to begin.</span>
+          </div>
+          <div class="viz-wrap">
+            <svg id="t_mainSvg" viewBox="0 0 1100 460" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: auto; background: radial-gradient(circle at 70% 20%, #1b2638 0%, #161b22 45%, #121820 100%); border-radius: 8px; border: 1px solid var(--border); cursor: crosshair;"></svg>
+            <div class="legend" id="t_legend"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">DFS Walk + Shortcutting Sequence</div>
+          <div class="panel-body">
+            <div class="insight-box" id="t_phaseBox">
+              <div class="insight-title">Phase</div>
+              <div id="t_phaseBody">Waiting for Build Steps. Phases are: 1) MST, 2) DFS preorder walk, 3) Shortcut to Hamiltonian tour.</div>
+            </div>
+            <div class="insight-box" id="t_walkBox" style="margin-top: 10px;">
+              <div class="insight-title">DFS Preorder Walk</div>
+              <div id="t_walkBody" style="font-family: 'Consolas', 'Monaco', 'Courier New', monospace; line-height: 1.7;">—</div>
+            </div>
+            <div class="insight-box" id="t_shortcutBox" style="margin-top: 10px;">
+              <div class="insight-title">Shortcut → Hamiltonian Tour</div>
+              <div id="t_shortcutBody" style="font-family: 'Consolas', 'Monaco', 'Courier New', monospace; line-height: 1.7;">—</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Cost Panel + Approximation Bound</div>
+          <div class="panel-body">
+            <div class="comparison-grid">
+              <div class="comparison-card">
+                <div class="comparison-title">MST Cost (lower bound)</div>
+                <div class="comparison-value" id="t_cmpMst">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">2 · MST (upper bound on tour)</div>
+                <div class="comparison-value" id="t_cmpTwoMst">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">DFS Walk Cost</div>
+                <div class="comparison-value" id="t_cmpWalk">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Approximate Tour Cost</div>
+                <div class="comparison-value" id="t_cmpTour">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Tour / MST</div>
+                <div class="comparison-value" id="t_cmpRatio">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Optimal Tour (n ≤ 8)</div>
+                <div class="comparison-value" id="t_cmpOpt">N/A</div>
+              </div>
+            </div>
+
+            <div class="insight-box" id="t_boundBox" style="margin-top: 10px;">
+              <div class="insight-title">Approximation Bound</div>
+              <div id="t_boundBody">Build steps to verify Tour ≤ 2 · MST ≤ 2 · OPT for the current cities.</div>
+            </div>
+
+            <div class="mini-note" id="t_compareNote">Build steps to populate cost comparisons for the current city set.</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Pseudocode + Explanation</div>
+          <div class="panel-body">
+            <div class="pseudocode-panel" id="t_pseudocodePanel"></div>
+            <div class="explanation-box">
+              <div class="explanation-title" id="t_explanationTitle">Step 0 - Idle</div>
+              <div class="explanation-body" id="t_explanationBody">Provide cities (textarea, presets, or canvas click) and click Build Steps.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">History</div>
+          <div class="panel-body">
+            <div class="history-wrapper">
+              <table class="history-table">
+                <thead>
+                  <tr><th>#</th><th>Action</th><th>Detail</th></tr>
+                </thead>
+                <tbody id="t_historyBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SPEED_MAP = [0.25, 0.5, 1, 2, 4];
+    const MAX_HISTORY = 30;
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function svgEscape(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function keepLineVisibleInPanel(panel, line) {
+      if (!panel || !line) return;
+      const panelRect = panel.getBoundingClientRect();
+      const lineRect = line.getBoundingClientRect();
+      const margin = 8;
+      if (lineRect.top < panelRect.top + margin) {
+        panel.scrollTop -= (panelRect.top + margin - lineRect.top);
+      } else if (lineRect.bottom > panelRect.bottom - margin) {
+        panel.scrollTop += (lineRect.bottom - (panelRect.bottom - margin));
+      }
+    }
+
+    function dist2D(a, b) {
+      const dx = a.x - b.x, dy = a.y - b.y;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    function fmt(v, digits = 3) {
+      if (v === null || v === undefined || !Number.isFinite(v)) return "-";
+      const r = Math.abs(v) < 1e-10 ? 0 : v;
+      return Math.abs(r) < 1000 ? r.toFixed(digits).replace(/0+$/, "").replace(/\.$/, "") : r.toExponential(2);
+    }
+
+    function cityLabel(i) { return `C${i}`; }
+
+    const stateT = {
+      status: "idle",
+      steps: [],
+      currentStep: 0,
+      totalSteps: 0,
+      speed: 1,
+      timer: null,
+      history: [],
+      counters: { edgesAdded: 0, distEvals: 0, walkLength: 0 },
+      meta: {
+        cities: [],
+        bbox: { minX: 0, maxX: 100, minY: 0, maxY: 100 },
+        mstEdges: [],
+        mstCost: null,
+        walk: [],
+        tour: [],
+        tourCost: null,
+        walkCost: null,
+        optimalCost: null,
+        optimalTour: null,
+        ratio: null
+      }
+    };
+
+    const refsT = {
+      pointsInput: document.getElementById("t_pointsInput"),
+      loadBtn: document.getElementById("t_loadBtn"),
+      clearBtn: document.getElementById("t_clearBtn"),
+      clickMode: document.getElementById("t_clickMode"),
+      randomCount: document.getElementById("t_randomCount"),
+      randomizeBtn: document.getElementById("t_randomizeBtn"),
+      preset1: document.getElementById("t_preset1"),
+      preset2: document.getElementById("t_preset2"),
+      preset3: document.getElementById("t_preset3"),
+      preset4: document.getElementById("t_preset4"),
+      speedSlider: document.getElementById("t_speedSlider"),
+      speedLabel: document.getElementById("t_speedLabel"),
+      buildBtn: document.getElementById("t_buildBtn"),
+      stepBtn: document.getElementById("t_stepBtn"),
+      playBtn: document.getElementById("t_playBtn"),
+      pauseBtn: document.getElementById("t_pauseBtn"),
+      resetBtn: document.getElementById("t_resetBtn"),
+      stepCurrent: document.getElementById("t_stepCurrent"),
+      stepTotal: document.getElementById("t_stepTotal"),
+      statusBadge: document.getElementById("t_statusBadge"),
+      errorBox: document.getElementById("t_errorBox"),
+      cntEdges: document.getElementById("t_cntEdges"),
+      cntDist: document.getElementById("t_cntDist"),
+      cntWalk: document.getElementById("t_cntWalk"),
+      vizCaption: document.getElementById("t_vizCaption"),
+      mainSvg: document.getElementById("t_mainSvg"),
+      legend: document.getElementById("t_legend"),
+      phaseBody: document.getElementById("t_phaseBody"),
+      walkBody: document.getElementById("t_walkBody"),
+      shortcutBody: document.getElementById("t_shortcutBody"),
+      cmpMst: document.getElementById("t_cmpMst"),
+      cmpTwoMst: document.getElementById("t_cmpTwoMst"),
+      cmpWalk: document.getElementById("t_cmpWalk"),
+      cmpTour: document.getElementById("t_cmpTour"),
+      cmpRatio: document.getElementById("t_cmpRatio"),
+      cmpOpt: document.getElementById("t_cmpOpt"),
+      boundBody: document.getElementById("t_boundBody"),
+      compareNote: document.getElementById("t_compareNote"),
+      problemBox: document.getElementById("t_problemBox"),
+      depthBox: document.getElementById("t_depthBox"),
+      pseudocodePanel: document.getElementById("t_pseudocodePanel"),
+      explanationTitle: document.getElementById("t_explanationTitle"),
+      explanationBody: document.getElementById("t_explanationBody"),
+      historyBody: document.getElementById("t_historyBody")
+    };
+
+    const pseudocodeT = [
+      { line: 1,  code: "twoApproxMetricTSP(G):", tip: "Entry. Returns a Hamiltonian tour with cost ≤ 2·OPT." },
+      { line: 2,  code: "  T <- MST(G)  // Prim's", tip: "Compute a minimum spanning tree of the complete metric graph." },
+      { line: 3,  code: "  W <- DFS_preorder_walk(T, root)", tip: "Walk every MST edge exactly twice (preorder DFS)." },
+      { line: 4,  code: "  H <- shortcut(W)", tip: "Replace duplicate visits with direct edges (triangle inequality keeps cost ≤)." },
+      { line: 5,  code: "  return H", tip: "Hamiltonian tour with provable 2-approximation bound." },
+      { line: 6,  code: "MST_Prim(G, root):", tip: "Greedy MST: grow visited set by minimum-weight border edge." },
+      { line: 7,  code: "  visited <- {root}; tree <- []", tip: "Initialize." },
+      { line: 8,  code: "  while |visited| < |V|:", tip: "Repeat until all vertices included." },
+      { line: 9,  code: "    e <- min { d(u,v) : u ∈ visited, v ∉ visited }", tip: "Cheapest crossing edge." },
+      { line: 10, code: "    tree.add(e); visited.add(v)", tip: "Add winner to MST." },
+      { line: 11, code: "DFS_preorder_walk(T, u, parent):", tip: "Recursive preorder walk; backtracks reuse each edge." },
+      { line: 12, code: "  walk.append(u)", tip: "Record visit on entry." },
+      { line: 13, code: "  for child c of u in T (c ≠ parent):", tip: "Recurse on every tree-neighbour except parent." },
+      { line: 14, code: "    DFS_preorder_walk(T, c, u)", tip: "Descend into subtree." },
+      { line: 15, code: "    walk.append(u)  // backtrack", tip: "Record return visit, double-counting the edge." },
+      { line: 16, code: "shortcut(W):", tip: "Linear scan keeping each city on first appearance." },
+      { line: 17, code: "  H <- []; seen <- {}", tip: "Tour and seen-set." },
+      { line: 18, code: "  for v in W: if v ∉ seen: append v; seen.add(v)", tip: "Drop revisits." },
+      { line: 19, code: "  H.append(H[0])", tip: "Close the loop with the return edge." },
+      { line: 20, code: "  return H", tip: "Hamiltonian tour." }
+    ];
+
+    function showErrorT(msgs) {
+      if (!msgs || !msgs.length) {
+        refsT.errorBox.style.display = "none";
+        refsT.errorBox.innerHTML = "";
+        return;
+      }
+      refsT.errorBox.style.display = "block";
+      refsT.errorBox.innerHTML = msgs.map((m) => `&bull; ${escapeHtml(m)}`).join("<br/>");
+    }
+
+    function initPseudocodeT() {
+      const html = pseudocodeT.map((p) => `
+        <div class="pseudo-line" data-line="${p.line}">
+          <span class="line-num">${p.line}</span>
+          <span class="line-code">${escapeHtml(p.code)}</span>
+          <span class="tooltip">${escapeHtml(p.tip)}</span>
+        </div>
+      `).join("");
+      refsT.pseudocodePanel.innerHTML = html;
+    }
+
+    function parseCities(text) {
+      const issues = [];
+      const cities = [];
+      const lines = text.split(/\r?\n/);
+      let id = 0;
+      for (let li = 0; li < lines.length; li += 1) {
+        const raw = lines[li].trim();
+        if (!raw || raw.startsWith("#")) continue;
+        const parts = raw.split(/[\s,;]+/).filter(Boolean);
+        if (parts.length < 2) {
+          issues.push(`Line ${li + 1}: need x and y, got "${raw}".`);
+          continue;
+        }
+        const x = Number(parts[0]);
+        const y = Number(parts[1]);
+        if (!Number.isFinite(x) || !Number.isFinite(y)) {
+          issues.push(`Line ${li + 1}: "${raw}" is not numeric.`);
+          continue;
+        }
+        cities.push({ id: cityLabel(id), x, y });
+        id += 1;
+      }
+      return { cities, issues };
+    }
+
+    function citiesToText(cities) {
+      return cities.map((c) => `${c.x}, ${c.y}`).join("\n");
+    }
+
+    function reindexCities(cities) {
+      return cities.map((c, i) => ({ id: cityLabel(i), x: c.x, y: c.y }));
+    }
+
+    function cloneCities(cities) {
+      return cities.map((c) => ({ id: c.id, x: c.x, y: c.y }));
+    }
+
+    function computeBBox(cities) {
+      if (!cities || !cities.length) return { minX: 0, maxX: 100, minY: 0, maxY: 100 };
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const c of cities) {
+        if (c.x < minX) minX = c.x;
+        if (c.x > maxX) maxX = c.x;
+        if (c.y < minY) minY = c.y;
+        if (c.y > maxY) maxY = c.y;
+      }
+      if (maxX - minX < 1e-6) { maxX = minX + 1; }
+      if (maxY - minY < 1e-6) { maxY = minY + 1; }
+      const padX = (maxX - minX) * 0.10;
+      const padY = (maxY - minY) * 0.10;
+      return { minX: minX - padX, maxX: maxX + padX, minY: minY - padY, maxY: maxY + padY };
+    }
+
+    // ---------- algorithm core ----------
+
+    function primMST(cities, counters) {
+      const n = cities.length;
+      const edges = [];
+      const inMST = new Array(n).fill(false);
+      inMST[0] = true;
+      const trace = [];   // per-iteration: { candidates, picked }
+
+      for (let iter = 1; iter < n; iter += 1) {
+        let picked = null, bestCost = Infinity;
+        const candidates = [];
+        for (let i = 0; i < n; i += 1) if (inMST[i]) {
+          for (let j = 0; j < n; j += 1) if (!inMST[j]) {
+            counters.distEvals += 1;
+            const c = dist2D(cities[i], cities[j]);
+            candidates.push({ from: i, to: j, cost: c });
+            if (c < bestCost) { bestCost = c; picked = { from: i, to: j, cost: c }; }
+          }
+        }
+        edges.push(picked);
+        inMST[picked.to] = true;
+        counters.edgesAdded += 1;
+        trace.push({ candidates, picked, mstSoFar: edges.slice() });
+      }
+      return { edges, trace };
+    }
+
+    function buildAdjList(n, edges) {
+      const adj = Array.from({ length: n }, () => []);
+      for (const e of edges) {
+        adj[e.from].push(e.to);
+        adj[e.to].push(e.from);
+      }
+      return adj;
+    }
+
+    function dfsPreorderWalk(adj, root) {
+      const walk = [];
+      const trace = [];   // sequence of { kind: 'visit'|'descend'|'backtrack', from, to }
+      function go(u, parent) {
+        walk.push(u);
+        trace.push({ kind: "visit", node: u, walkSoFar: walk.slice() });
+        for (const v of adj[u]) {
+          if (v === parent) continue;
+          trace.push({ kind: "descend", from: u, to: v, walkSoFar: walk.slice() });
+          go(v, u);
+          walk.push(u);
+          trace.push({ kind: "backtrack", from: walk[walk.length - 2], to: u, walkSoFar: walk.slice() });
+        }
+      }
+      go(root, -1);
+      return { walk, trace };
+    }
+
+    function shortcutWalk(walk) {
+      const tour = [];
+      const seen = new Set();
+      const trace = [];
+      for (const v of walk) {
+        if (!seen.has(v)) {
+          seen.add(v);
+          tour.push(v);
+          trace.push({ kind: "keep", node: v, tourSoFar: tour.slice() });
+        } else {
+          trace.push({ kind: "skip", node: v, tourSoFar: tour.slice() });
+        }
+      }
+      tour.push(tour[0]);
+      trace.push({ kind: "close", node: tour[0], tourSoFar: tour.slice() });
+      return { tour, trace };
+    }
+
+    function totalEdgeCost(edges) {
+      return edges.reduce((s, e) => s + e.cost, 0);
+    }
+
+    function pathCost(seq, cities) {
+      let c = 0;
+      for (let i = 0; i < seq.length - 1; i += 1) c += dist2D(cities[seq[i]], cities[seq[i + 1]]);
+      return c;
+    }
+
+    function bruteOptimalTour(cities) {
+      const n = cities.length;
+      if (n < 2 || n > 8) return null;
+      const idx = [];
+      for (let i = 1; i < n; i += 1) idx.push(i);
+      let bestCost = Infinity, bestTour = null;
+      function perm(a, k) {
+        if (k === a.length) {
+          const t = [0, ...a, 0];
+          const c = pathCost(t, cities);
+          if (c < bestCost) { bestCost = c; bestTour = t.slice(); }
+          return;
+        }
+        for (let i = k; i < a.length; i += 1) {
+          [a[k], a[i]] = [a[i], a[k]];
+          perm(a, k + 1);
+          [a[k], a[i]] = [a[i], a[k]];
+        }
+      }
+      perm(idx, 0);
+      return { cost: bestCost, tour: bestTour };
+    }
+
+    // ---------- step builder ----------
+
+    function buildTSPSteps(input) {
+      const cities = cloneCities(input.cities);
+      const n = cities.length;
+      const counters = { edgesAdded: 0, distEvals: 0, walkLength: 0 };
+      const steps = [];
+
+      const snapshotBase = () => ({
+        cities: cloneCities(cities),
+        bbox: computeBBox(cities),
+        phase: 1,
+        mstEdges: [],
+        mstSoFar: [],
+        candidateEdges: [],
+        pickedEdge: null,
+        inMST: new Array(n).fill(false),
+        walkSoFar: [],
+        currentEdge: null,
+        edgeKind: null,         // 'descend' | 'backtrack' | null
+        tourSoFar: [],
+        currentNode: null,
+        skipNode: null,
+        counters: Object.assign({}, counters),
+        mstCost: null,
+        walkCost: null,
+        tourCost: null
+      });
+
+      // Step 0: init
+      steps.push({
+        type: "init",
+        pseudoLine: 1,
+        action: "Init",
+        detail: `${n} cities loaded`,
+        description: `Load ${n} cities with Euclidean (metric) distances. Goal: a Hamiltonian tour with cost ≤ 2 · OPT. Strategy: build MST, do DFS preorder walk (cost = 2 · MST), shortcut to a tour (cost ≤ walk).`,
+        snapshot: Object.assign(snapshotBase(), { phase: 0 })
+      });
+
+      // PHASE 1 — Prim's MST
+      steps.push({
+        type: "phase1_start",
+        pseudoLine: 2,
+        action: "Phase 1: MST",
+        detail: "Prim's algorithm",
+        description: `Phase 1: build the Minimum Spanning Tree of the complete graph using Prim's algorithm. We start at ${cityLabel(0)} and repeatedly add the cheapest edge crossing from MST to non-MST.`,
+        snapshot: Object.assign(snapshotBase(), { phase: 1, inMST: (() => { const a = new Array(n).fill(false); a[0] = true; return a; })() })
+      });
+
+      const inMST = new Array(n).fill(false);
+      inMST[0] = true;
+      const mstEdges = [];
+
+      const primResult = { edges: [], trace: [] };
+      const primCounters = Object.assign({}, counters);
+      // We re-implement Prim's with finer-grained step emission:
+      for (let iter = 1; iter < n; iter += 1) {
+        // Scan candidates
+        const candidates = [];
+        let picked = null, bestCost = Infinity;
+        for (let i = 0; i < n; i += 1) if (inMST[i]) {
+          for (let j = 0; j < n; j += 1) if (!inMST[j]) {
+            counters.distEvals += 1;
+            const c = dist2D(cities[i], cities[j]);
+            candidates.push({ from: i, to: j, cost: c });
+            if (c < bestCost) { bestCost = c; picked = { from: i, to: j, cost: c }; }
+          }
+        }
+
+        steps.push({
+          type: "prim_scan",
+          pseudoLine: 9,
+          action: `Prim scan #${iter}`,
+          detail: `${candidates.length} crossing edges, cheapest = ${picked.from}-${picked.to} (${fmt(picked.cost)})`,
+          description: `Scan all edges crossing the MST cut: ${candidates.length} candidates. The cheapest is ${cityLabel(picked.from)}–${cityLabel(picked.to)} with cost ${fmt(picked.cost)}.`,
+          snapshot: Object.assign(snapshotBase(), {
+            phase: 1,
+            inMST: inMST.slice(),
+            mstEdges: mstEdges.slice(),
+            mstSoFar: mstEdges.slice(),
+            candidateEdges: candidates,
+            pickedEdge: picked
+          })
+        });
+
+        mstEdges.push(picked);
+        inMST[picked.to] = true;
+        counters.edgesAdded += 1;
+
+        steps.push({
+          type: "prim_add",
+          pseudoLine: 10,
+          action: `Add edge ${cityLabel(picked.from)}-${cityLabel(picked.to)}`,
+          detail: `MST grows by ${fmt(picked.cost)}; |MST| = ${mstEdges.length}/${n - 1}`,
+          description: `Add edge ${cityLabel(picked.from)}–${cityLabel(picked.to)} (cost ${fmt(picked.cost)}) to the MST. ${cityLabel(picked.to)} joins the visited set. MST currently has ${mstEdges.length} of ${n - 1} required edges.`,
+          snapshot: Object.assign(snapshotBase(), {
+            phase: 1,
+            inMST: inMST.slice(),
+            mstEdges: mstEdges.slice(),
+            mstSoFar: mstEdges.slice(),
+            pickedEdge: picked
+          })
+        });
+      }
+
+      const mstCost = totalEdgeCost(mstEdges);
+
+      steps.push({
+        type: "mst_done",
+        pseudoLine: 2,
+        action: "MST complete",
+        detail: `${mstEdges.length} edges, total cost = ${fmt(mstCost)}`,
+        description: `MST built. Total weight = ${fmt(mstCost)} across ${mstEdges.length} edges. This is a lower bound on OPT (removing any edge from the optimal tour gives a spanning tree, so MST ≤ OPT).`,
+        snapshot: Object.assign(snapshotBase(), {
+          phase: 1,
+          inMST: inMST.slice(),
+          mstEdges: mstEdges.slice(),
+          mstSoFar: mstEdges.slice(),
+          mstCost
+        })
+      });
+
+      // PHASE 2 — DFS preorder walk
+      const adj = buildAdjList(n, mstEdges);
+      const dfs = dfsPreorderWalk(adj, 0);
+      const walk = dfs.walk;
+
+      steps.push({
+        type: "phase2_start",
+        pseudoLine: 3,
+        action: "Phase 2: DFS Walk",
+        detail: "Preorder DFS on MST",
+        description: `Phase 2: walk the MST in preorder DFS starting at ${cityLabel(0)}. Each tree edge is traversed exactly twice (descend + backtrack), so the walk cost equals 2 · MST = ${fmt(2 * mstCost)}.`,
+        snapshot: Object.assign(snapshotBase(), {
+          phase: 2,
+          mstEdges: mstEdges.slice(),
+          walkSoFar: []
+        })
+      });
+
+      let walkSoFar = [];
+      for (const ev of dfs.trace) {
+        if (ev.kind === "visit") {
+          walkSoFar = ev.walkSoFar.slice();
+          counters.walkLength = walkSoFar.length;
+          steps.push({
+            type: "dfs_visit",
+            pseudoLine: 12,
+            action: `Visit ${cityLabel(ev.node)}`,
+            detail: `walk = ${walkSoFar.map(cityLabel).join(" → ")}`,
+            description: `Append ${cityLabel(ev.node)} to the walk. Walk so far: ${walkSoFar.map(cityLabel).join(" → ")}.`,
+            snapshot: Object.assign(snapshotBase(), {
+              phase: 2,
+              mstEdges: mstEdges.slice(),
+              walkSoFar: walkSoFar.slice(),
+              currentNode: ev.node,
+              currentEdge: null
+            })
+          });
+        } else if (ev.kind === "descend") {
+          steps.push({
+            type: "dfs_descend",
+            pseudoLine: 14,
+            action: `Descend ${cityLabel(ev.from)} → ${cityLabel(ev.to)}`,
+            detail: `MST edge ${cityLabel(ev.from)}-${cityLabel(ev.to)}`,
+            description: `Recurse from ${cityLabel(ev.from)} into ${cityLabel(ev.to)} along the MST edge.`,
+            snapshot: Object.assign(snapshotBase(), {
+              phase: 2,
+              mstEdges: mstEdges.slice(),
+              walkSoFar: walkSoFar.slice(),
+              currentNode: ev.to,
+              currentEdge: { from: ev.from, to: ev.to },
+              edgeKind: "descend"
+            })
+          });
+        } else if (ev.kind === "backtrack") {
+          walkSoFar = ev.walkSoFar.slice();
+          counters.walkLength = walkSoFar.length;
+          steps.push({
+            type: "dfs_backtrack",
+            pseudoLine: 15,
+            action: `Backtrack to ${cityLabel(ev.to)}`,
+            detail: `walk length = ${walkSoFar.length}`,
+            description: `Backtrack from ${cityLabel(ev.from)} to ${cityLabel(ev.to)} along the same MST edge. Append ${cityLabel(ev.to)} again — this is why each MST edge is counted twice.`,
+            snapshot: Object.assign(snapshotBase(), {
+              phase: 2,
+              mstEdges: mstEdges.slice(),
+              walkSoFar: walkSoFar.slice(),
+              currentNode: ev.to,
+              currentEdge: { from: ev.from, to: ev.to },
+              edgeKind: "backtrack"
+            })
+          });
+        }
+      }
+
+      const walkCost = pathCost(walk, cities);
+
+      steps.push({
+        type: "walk_done",
+        pseudoLine: 3,
+        action: "DFS walk complete",
+        detail: `walk length ${walk.length}, cost = ${fmt(walkCost)}`,
+        description: `DFS preorder walk finished. Sequence (length ${walk.length}): ${walk.map(cityLabel).join(" → ")}. Walk cost = ${fmt(walkCost)} (= 2 · MST = ${fmt(2 * mstCost)}, exact in metric graphs since each tree edge is used twice).`,
+        snapshot: Object.assign(snapshotBase(), {
+          phase: 2,
+          mstEdges: mstEdges.slice(),
+          walkSoFar: walk.slice(),
+          walkCost
+        })
+      });
+
+      // PHASE 3 — shortcut
+      const sc = shortcutWalk(walk);
+      const tour = sc.tour;
+
+      steps.push({
+        type: "phase3_start",
+        pseudoLine: 4,
+        action: "Phase 3: Shortcut",
+        detail: "Drop revisits, close the loop",
+        description: `Phase 3: scan the walk left to right. Keep each city on its first appearance; skip every revisit. Triangle inequality guarantees the resulting Hamiltonian tour has cost ≤ walk cost = 2 · MST.`,
+        snapshot: Object.assign(snapshotBase(), {
+          phase: 3,
+          mstEdges: mstEdges.slice(),
+          walkSoFar: walk.slice(),
+          tourSoFar: []
+        })
+      });
+
+      let tourSoFar = [];
+      for (const ev of sc.trace) {
+        if (ev.kind === "keep") {
+          tourSoFar = ev.tourSoFar.slice();
+          steps.push({
+            type: "shortcut_keep",
+            pseudoLine: 18,
+            action: `Keep ${cityLabel(ev.node)}`,
+            detail: `tour = ${tourSoFar.map(cityLabel).join(" → ")}`,
+            description: `${cityLabel(ev.node)} is unseen — append to tour. Tour so far: ${tourSoFar.map(cityLabel).join(" → ")}.`,
+            snapshot: Object.assign(snapshotBase(), {
+              phase: 3,
+              mstEdges: mstEdges.slice(),
+              walkSoFar: walk.slice(),
+              tourSoFar: tourSoFar.slice(),
+              currentNode: ev.node
+            })
+          });
+        } else if (ev.kind === "skip") {
+          steps.push({
+            type: "shortcut_skip",
+            pseudoLine: 18,
+            action: `Skip ${cityLabel(ev.node)}`,
+            detail: `${cityLabel(ev.node)} already in tour`,
+            description: `${cityLabel(ev.node)} already appears in the tour — drop this revisit.`,
+            snapshot: Object.assign(snapshotBase(), {
+              phase: 3,
+              mstEdges: mstEdges.slice(),
+              walkSoFar: walk.slice(),
+              tourSoFar: tourSoFar.slice(),
+              currentNode: null,
+              skipNode: ev.node
+            })
+          });
+        } else if (ev.kind === "close") {
+          tourSoFar = ev.tourSoFar.slice();
+          steps.push({
+            type: "shortcut_close",
+            pseudoLine: 19,
+            action: `Close loop to ${cityLabel(ev.node)}`,
+            detail: `tour length ${tourSoFar.length}`,
+            description: `Append ${cityLabel(ev.node)} to close the loop. Final Hamiltonian tour (length ${tourSoFar.length} including return): ${tourSoFar.map(cityLabel).join(" → ")}.`,
+            snapshot: Object.assign(snapshotBase(), {
+              phase: 3,
+              mstEdges: mstEdges.slice(),
+              walkSoFar: walk.slice(),
+              tourSoFar: tourSoFar.slice()
+            })
+          });
+        }
+      }
+
+      const tourCost = pathCost(tour, cities);
+      const opt = bruteOptimalTour(cities);
+      const ratio = mstCost > 0 ? tourCost / mstCost : null;
+
+      steps.push({
+        type: "compare",
+        pseudoLine: 5,
+        action: "Verify 2-Approximation",
+        detail: `Tour=${fmt(tourCost)} ≤ 2·MST=${fmt(2 * mstCost)}${opt ? ` ; OPT=${fmt(opt.cost)}, Tour/OPT=${fmt(tourCost / opt.cost)}` : ""}`,
+        description: `Verify the bound: Tour cost = ${fmt(tourCost)}, 2·MST = ${fmt(2 * mstCost)}, ratio Tour/MST = ${fmt(ratio)}. ${opt ? `Brute-force optimal = ${fmt(opt.cost)}, so Tour/OPT = ${fmt(tourCost / opt.cost)} (must be ≤ 2).` : `n > 8 — brute-force optimal omitted to keep the visualization responsive.`}`,
+        snapshot: Object.assign(snapshotBase(), {
+          phase: 3,
+          mstEdges: mstEdges.slice(),
+          walkSoFar: walk.slice(),
+          tourSoFar: tour.slice(),
+          mstCost, walkCost, tourCost
+        })
+      });
+
+      return {
+        steps,
+        meta: {
+          cities: cloneCities(cities),
+          bbox: computeBBox(cities),
+          mstEdges,
+          mstCost,
+          walk,
+          walkCost,
+          tour,
+          tourCost,
+          optimalCost: opt ? opt.cost : null,
+          optimalTour: opt ? opt.tour : null,
+          ratio
+        }
+      };
+    }
+
+    // ---------- UI rendering ----------
+
+    function updateStatusBadgeT() {
+      const colors = {
+        idle: ["Idle", "var(--text-secondary)", "rgba(139,148,158,0.10)"],
+        ready: ["Ready", "var(--accent-blue)", "rgba(88,166,255,0.10)"],
+        playing: ["Playing", "var(--accent-green)", "rgba(63,185,80,0.10)"],
+        paused: ["Paused", "var(--accent-yellow)", "rgba(210,153,34,0.12)"],
+        done: ["Done", "var(--accent-purple)", "rgba(188,140,255,0.12)"]
+      };
+      const [text, color, bg] = colors[stateT.status] || colors.idle;
+      refsT.statusBadge.textContent = text;
+      refsT.statusBadge.style.color = color;
+      refsT.statusBadge.style.background = bg;
+      refsT.statusBadge.style.borderColor = color;
+    }
+
+    function setInputDisabledT(disabled) {
+      [
+        refsT.pointsInput, refsT.loadBtn, refsT.clearBtn,
+        refsT.clickMode, refsT.randomCount, refsT.randomizeBtn,
+        refsT.preset1, refsT.preset2, refsT.preset3, refsT.preset4,
+        refsT.buildBtn
+      ].forEach((el) => {
+        if (!el) return;
+        el.disabled = disabled;
+        if (disabled) el.classList.add("disabled"); else el.classList.remove("disabled");
+      });
+    }
+
+    function updateControlsT() {
+      const total = stateT.totalSteps;
+      const cur = stateT.currentStep;
+      refsT.stepCurrent.textContent = total ? cur + 1 : 0;
+      refsT.stepTotal.textContent = total;
+
+      const hasSteps = total > 0;
+      const status = stateT.status;
+      refsT.stepBtn.disabled = !hasSteps || status === "playing" || status === "done";
+      refsT.playBtn.disabled = !hasSteps || status === "playing" || status === "done";
+      refsT.pauseBtn.disabled = status !== "playing";
+      refsT.resetBtn.disabled = !hasSteps;
+
+      [refsT.stepBtn, refsT.playBtn, refsT.pauseBtn, refsT.resetBtn].forEach((b) => {
+        if (!b) return;
+        if (b.disabled) b.classList.add("disabled"); else b.classList.remove("disabled");
+      });
+
+      setInputDisabledT(status === "playing");
+      updateStatusBadgeT();
+    }
+
+    function renderStatsT(step) {
+      const c = step ? step.snapshot.counters : stateT.counters;
+      refsT.cntEdges.textContent = c.edgesAdded || 0;
+      refsT.cntDist.textContent = c.distEvals || 0;
+      refsT.cntWalk.textContent = c.walkLength || 0;
+    }
+
+    function renderPseudocodeT(activeLine) {
+      const lines = refsT.pseudocodePanel.querySelectorAll(".pseudo-line");
+      let activeEl = null;
+      lines.forEach((el) => {
+        const ln = Number(el.getAttribute("data-line"));
+        if (ln === activeLine) {
+          el.classList.add("active-line");
+          activeEl = el;
+        } else {
+          el.classList.remove("active-line");
+        }
+      });
+      if (activeEl) keepLineVisibleInPanel(refsT.pseudocodePanel, activeEl);
+    }
+
+    function renderExplanationT(step) {
+      if (!step) {
+        refsT.explanationTitle.textContent = "Step 0 - Idle";
+        refsT.explanationBody.innerHTML = "Provide cities (textarea, presets, or canvas click) and click Build Steps.";
+        return;
+      }
+      const idx = stateT.currentStep;
+      refsT.explanationTitle.textContent = `Step ${idx + 1} - ${step.action}`;
+      refsT.explanationBody.innerHTML = step.description;
+    }
+
+    function pushHistoryT(step) {
+      const idx = stateT.currentStep;
+      const last = stateT.history[stateT.history.length - 1];
+      if (last && last.idx === idx) return;
+      stateT.history.push({ idx, action: step.action, detail: step.detail });
+      while (stateT.history.length > MAX_HISTORY) stateT.history.shift();
+    }
+
+    function renderHistoryT() {
+      const rows = stateT.history.map((h) => `
+        <tr data-idx="${h.idx}" class="${h.idx === stateT.currentStep ? "history-active" : ""}">
+          <td>${h.idx + 1}</td>
+          <td>${escapeHtml(h.action)}</td>
+          <td>${escapeHtml(h.detail)}</td>
+        </tr>
+      `).join("");
+      refsT.historyBody.innerHTML = rows || "<tr><td colspan='3' class='small-note'>History will appear as steps run.</td></tr>";
+      refsT.historyBody.querySelectorAll("tr[data-idx]").forEach((tr) => {
+        tr.addEventListener("click", () => jumpToStepT(Number(tr.getAttribute("data-idx"))));
+      });
+    }
+
+    function renderLegendT() {
+      const items = [
+        { color: "#58a6ff", label: "Cities (vertices)" },
+        { color: "#3fb950", label: "MST edges" },
+        { color: "#d29922", label: "Candidate edge / scanning" },
+        { color: "#bc8cff", label: "DFS descend" },
+        { color: "#8b949e", label: "DFS backtrack (already-used edge)" },
+        { color: "#ffa657", label: "Hamiltonian tour edges" },
+        { color: "#f85149", label: "Picked / current focus" }
+      ];
+      refsT.legend.innerHTML = items.map((it) => `
+        <div class="legend-item"><span class="legend-dot" style="background:${it.color}"></span>${it.label}</div>
+      `).join("");
+    }
+
+    // bbox / SVG mapping
+    const VIZ = { x0: 60, y0: 30, w: 980, h: 400 };
+    function mapX(bbox, x) {
+      const span = bbox.maxX - bbox.minX;
+      return VIZ.x0 + (x - bbox.minX) / span * VIZ.w;
+    }
+    function mapY(bbox, y) {
+      const span = bbox.maxY - bbox.minY;
+      return VIZ.y0 + (1 - (y - bbox.minY) / span) * VIZ.h;
+    }
+    function unmapX(bbox, sx) {
+      const span = bbox.maxX - bbox.minX;
+      return bbox.minX + (sx - VIZ.x0) / VIZ.w * span;
+    }
+    function unmapY(bbox, sy) {
+      const span = bbox.maxY - bbox.minY;
+      return bbox.minY + (1 - (sy - VIZ.y0) / VIZ.h) * span;
+    }
+
+    function renderAxesT(bbox) {
+      let s = "";
+      s += `<rect x="${VIZ.x0}" y="${VIZ.y0}" width="${VIZ.w}" height="${VIZ.h}" fill="none" stroke="var(--border)" stroke-width="1"/>`;
+      const gridX = 6, gridY = 4;
+      for (let i = 1; i < gridX; i += 1) {
+        const x = VIZ.x0 + (i / gridX) * VIZ.w;
+        s += `<line x1="${x}" y1="${VIZ.y0}" x2="${x}" y2="${VIZ.y0 + VIZ.h}" stroke="rgba(139,148,158,0.10)" stroke-width="1"/>`;
+      }
+      for (let i = 1; i < gridY; i += 1) {
+        const y = VIZ.y0 + (i / gridY) * VIZ.h;
+        s += `<line x1="${VIZ.x0}" y1="${y}" x2="${VIZ.x0 + VIZ.w}" y2="${y}" stroke="rgba(139,148,158,0.10)" stroke-width="1"/>`;
+      }
+      s += `<text x="${VIZ.x0}" y="${VIZ.y0 + VIZ.h + 16}" fill="var(--text-secondary)" font-size="11">x: ${fmt(bbox.minX)} → ${fmt(bbox.maxX)}</text>`;
+      s += `<text x="${VIZ.x0 + VIZ.w}" y="${VIZ.y0 + VIZ.h + 16}" text-anchor="end" fill="var(--text-secondary)" font-size="11">y: ${fmt(bbox.minY)} → ${fmt(bbox.maxY)}</text>`;
+      return s;
+    }
+
+    function renderMainSvgT(step) {
+      if (!step) {
+        const cs = stateT.meta.cities;
+        if (!cs.length) {
+          refsT.mainSvg.innerHTML = `<text x='550' y='230' text-anchor='middle' fill='var(--text-secondary)' font-size='14'>Load cities then click Build Steps. (Tip: enable canvas-click mode to add cities.)</text>`;
+          return;
+        }
+        const bbox = computeBBox(cs);
+        let body = renderAxesT(bbox);
+        for (let i = 0; i < cs.length; i += 1) {
+          const sx = mapX(bbox, cs[i].x), sy = mapY(bbox, cs[i].y);
+          body += `<circle cx="${sx}" cy="${sy}" r="8" fill="rgba(88,166,255,0.55)" stroke="#58a6ff" stroke-width="1.5"/>`;
+          body += `<text x="${sx}" y="${sy + 4}" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="700">${svgEscape(cs[i].id)}</text>`;
+        }
+        refsT.mainSvg.innerHTML = body;
+        return;
+      }
+
+      const snap = step.snapshot;
+      const cs = snap.cities;
+      const bbox = snap.bbox;
+      let body = renderAxesT(bbox);
+
+      // Title bar
+      const phaseName = snap.phase === 1 ? "Phase 1: MST" : snap.phase === 2 ? "Phase 2: DFS Walk" : snap.phase === 3 ? "Phase 3: Shortcut" : "Setup";
+      body += `<text x="550" y="22" text-anchor="middle" fill="var(--text-primary)" font-size="14" font-weight="700">Step ${stateT.currentStep + 1} of ${stateT.totalSteps} — ${svgEscape(phaseName)}: ${svgEscape(step.action)}</text>`;
+
+      // Phase indicator bar (3 dots)
+      const phases = ["MST", "DFS", "Shortcut"];
+      for (let i = 0; i < 3; i += 1) {
+        const cx = 60 + i * 28;
+        const cy = 442;
+        const active = (snap.phase === i + 1);
+        const done = (snap.phase > i + 1);
+        const fill = active ? "#3fb950" : done ? "rgba(63,185,80,0.4)" : "rgba(139,148,158,0.25)";
+        const stroke = active ? "#3fb950" : done ? "rgba(63,185,80,0.6)" : "rgba(139,148,158,0.5)";
+        body += `<circle cx="${cx}" cy="${cy}" r="6" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+        body += `<text x="${cx + 12}" y="${cy + 4}" fill="${active ? "var(--text-primary)" : "var(--text-secondary)"}" font-size="11" font-weight="${active ? 700 : 500}">${i + 1}. ${phases[i]}</text>`;
+      }
+
+      // Candidate edges (Phase 1 scan)
+      if (snap.phase === 1 && snap.candidateEdges && snap.candidateEdges.length) {
+        for (const e of snap.candidateEdges) {
+          const a = cs[e.from], b = cs[e.to];
+          body += `<line x1="${mapX(bbox, a.x)}" y1="${mapY(bbox, a.y)}" x2="${mapX(bbox, b.x)}" y2="${mapY(bbox, b.y)}" stroke="rgba(210,153,34,0.35)" stroke-width="1" stroke-dasharray="3,3"/>`;
+        }
+      }
+
+      // MST edges
+      if (snap.mstEdges && snap.mstEdges.length) {
+        for (const e of snap.mstEdges) {
+          const a = cs[e.from], b = cs[e.to];
+          body += `<line x1="${mapX(bbox, a.x)}" y1="${mapY(bbox, a.y)}" x2="${mapX(bbox, b.x)}" y2="${mapY(bbox, b.y)}" stroke="#3fb950" stroke-width="2.4"/>`;
+          const mx = (mapX(bbox, a.x) + mapX(bbox, b.x)) / 2;
+          const my = (mapY(bbox, a.y) + mapY(bbox, b.y)) / 2;
+          body += `<text x="${mx}" y="${my - 4}" text-anchor="middle" fill="rgba(63,185,80,0.85)" font-size="10">${fmt(e.cost)}</text>`;
+        }
+      }
+
+      // DFS walk edges (Phase 2: drawn on top of MST in semi-transparent purple/gray)
+      if (snap.phase === 2 && snap.walkSoFar && snap.walkSoFar.length > 1) {
+        // Show all walk segments faintly
+        for (let i = 0; i < snap.walkSoFar.length - 1; i += 1) {
+          const a = cs[snap.walkSoFar[i]], b = cs[snap.walkSoFar[i + 1]];
+          body += `<line x1="${mapX(bbox, a.x)}" y1="${mapY(bbox, a.y)}" x2="${mapX(bbox, b.x)}" y2="${mapY(bbox, b.y)}" stroke="rgba(188,140,255,0.35)" stroke-width="1.5" stroke-dasharray="6,4"/>`;
+        }
+      }
+
+      // Current DFS edge (descend purple, backtrack gray) with arrow
+      if (snap.phase === 2 && snap.currentEdge) {
+        const e = snap.currentEdge;
+        const a = cs[e.from], b = cs[e.to];
+        const color = snap.edgeKind === "descend" ? "#bc8cff" : "#8b949e";
+        const ax = mapX(bbox, a.x), ay = mapY(bbox, a.y);
+        const bx = mapX(bbox, b.x), by = mapY(bbox, b.y);
+        body += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${color}" stroke-width="3" marker-end="url(#tspArrow)"/>`;
+      }
+
+      // Tour edges (Phase 3)
+      if (snap.phase === 3 && snap.tourSoFar && snap.tourSoFar.length > 1) {
+        for (let i = 0; i < snap.tourSoFar.length - 1; i += 1) {
+          const a = cs[snap.tourSoFar[i]], b = cs[snap.tourSoFar[i + 1]];
+          body += `<line x1="${mapX(bbox, a.x)}" y1="${mapY(bbox, a.y)}" x2="${mapX(bbox, b.x)}" y2="${mapY(bbox, b.y)}" stroke="#ffa657" stroke-width="2.4" stroke-linecap="round"/>`;
+        }
+      }
+
+      // Picked edge highlight (Phase 1)
+      if (snap.phase === 1 && snap.pickedEdge && step.type === "prim_scan") {
+        const e = snap.pickedEdge;
+        const a = cs[e.from], b = cs[e.to];
+        body += `<line x1="${mapX(bbox, a.x)}" y1="${mapY(bbox, a.y)}" x2="${mapX(bbox, b.x)}" y2="${mapY(bbox, b.y)}" stroke="#f85149" stroke-width="3" stroke-dasharray="6,4"/>`;
+      }
+
+      // Cities
+      const inMST = snap.inMST || [];
+      for (let i = 0; i < cs.length; i += 1) {
+        const c = cs[i];
+        const sx = mapX(bbox, c.x), sy = mapY(bbox, c.y);
+        let fill = "rgba(88,166,255,0.55)";
+        let stroke = "#58a6ff";
+        let r = 8;
+        if (snap.phase === 1 && inMST[i]) { fill = "rgba(63,185,80,0.55)"; stroke = "#3fb950"; }
+        else if (snap.phase === 1) { fill = "rgba(139,148,158,0.45)"; stroke = "#8b949e"; }
+        if (snap.currentNode === i) { fill = "rgba(248,81,73,0.65)"; stroke = "#f85149"; r = 10; }
+        if (snap.skipNode === i) { fill = "rgba(248,81,73,0.30)"; stroke = "#f85149"; }
+        body += `<circle cx="${sx}" cy="${sy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`;
+        body += `<text x="${sx}" y="${sy + 4}" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="700">${svgEscape(c.id)}</text>`;
+      }
+
+      // Arrow marker definition (must appear in defs to be referenced).
+      const defs = `<defs><marker id="tspArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#bc8cff"/></marker></defs>`;
+      refsT.mainSvg.innerHTML = defs + body;
+    }
+
+    function renderWalkPanelT(step) {
+      if (!step) {
+        refsT.walkBody.innerHTML = "—";
+        refsT.shortcutBody.innerHTML = "—";
+        refsT.phaseBody.innerHTML = "Waiting for Build Steps. Phases are: 1) MST, 2) DFS preorder walk, 3) Shortcut to Hamiltonian tour.";
+        return;
+      }
+      const snap = step.snapshot;
+      const phaseName = snap.phase === 1 ? "Phase 1 — MST construction (Prim's)"
+                     : snap.phase === 2 ? "Phase 2 — DFS preorder walk on MST"
+                     : snap.phase === 3 ? "Phase 3 — Shortcut to Hamiltonian tour"
+                     : "Setup";
+      refsT.phaseBody.innerHTML = `<strong>${phaseName}</strong>. ${step.action}.`;
+
+      // Walk panel
+      if (!snap.walkSoFar || !snap.walkSoFar.length) {
+        refsT.walkBody.innerHTML = "—";
+      } else {
+        const tokens = snap.walkSoFar.map((idx, i) => {
+          const isCurrent = (i === snap.walkSoFar.length - 1) && snap.phase === 2;
+          const style = isCurrent ? "color: var(--accent-red); font-weight: 700;" : "";
+          return `<span style="${style}">${cityLabel(idx)}</span>`;
+        });
+        refsT.walkBody.innerHTML = tokens.join(" → ");
+      }
+
+      // Shortcut panel: original walk with strikethroughs on duplicates, plus the tour built so far.
+      if (snap.phase < 3) {
+        refsT.shortcutBody.innerHTML = "—";
+      } else {
+        const tour = snap.tourSoFar || [];
+        const tourSet = new Set(tour);
+        const walk = stateT.meta.walk || snap.walkSoFar;
+        // Display walk: strikethrough revisits (any index past first occurrence)
+        const seen = new Set();
+        const walkHtml = walk.map((idx) => {
+          const label = cityLabel(idx);
+          if (!seen.has(idx)) { seen.add(idx); return `<strong>${label}</strong>`; }
+          return `<s style="color: var(--text-secondary);">${label}</s>`;
+        }).join(" → ");
+        const tourHtml = tour.length
+          ? tour.map((idx) => `<strong>${cityLabel(idx)}</strong>`).join(" → ")
+          : "—";
+        refsT.shortcutBody.innerHTML = `Walk (revisits crossed out):<br/>${walkHtml}<br/><br/>Tour:<br/>${tourHtml}`;
+      }
+    }
+
+    function renderResultPanelT() {
+      const meta = stateT.meta;
+      if (meta.mstCost === null || meta.mstCost === undefined) {
+        refsT.cmpMst.textContent = "-";
+        refsT.cmpTwoMst.textContent = "-";
+        refsT.cmpWalk.textContent = "-";
+        refsT.cmpTour.textContent = "-";
+        refsT.cmpRatio.textContent = "-";
+        refsT.cmpOpt.textContent = meta.cities.length > 8 ? "n > 8 (skipped)" : "N/A";
+        refsT.cmpOpt.className = "comparison-value";
+        refsT.boundBody.innerHTML = "Build steps to verify Tour ≤ 2 · MST ≤ 2 · OPT for the current cities.";
+        refsT.compareNote.textContent = "Build steps to populate cost comparisons for the current city set.";
+        return;
+      }
+      refsT.cmpMst.textContent = fmt(meta.mstCost, 4);
+      refsT.cmpTwoMst.textContent = fmt(2 * meta.mstCost, 4);
+      refsT.cmpWalk.textContent = fmt(meta.walkCost, 4);
+      refsT.cmpTour.textContent = fmt(meta.tourCost, 4);
+      refsT.cmpRatio.textContent = fmt(meta.ratio, 4);
+      refsT.cmpRatio.className = (meta.ratio !== null && meta.ratio <= 2 + 1e-6) ? "comparison-value good" : "comparison-value warn";
+
+      if (meta.optimalCost !== null && meta.optimalCost !== undefined) {
+        const r = meta.tourCost / meta.optimalCost;
+        refsT.cmpOpt.textContent = `${fmt(meta.optimalCost, 4)} (Tour/OPT = ${fmt(r, 4)})`;
+        refsT.cmpOpt.className = (r <= 2 + 1e-6) ? "comparison-value good" : "comparison-value warn";
+      } else {
+        refsT.cmpOpt.textContent = "n > 8 — skipped";
+        refsT.cmpOpt.className = "comparison-value";
+      }
+
+      const within = meta.tourCost <= 2 * meta.mstCost + 1e-9;
+      const optStr = meta.optimalCost
+        ? ` Brute-force OPT = ${fmt(meta.optimalCost, 4)}, ratio Tour/OPT = ${fmt(meta.tourCost / meta.optimalCost, 4)}.`
+        : ` n > 8: brute-force OPT skipped.`;
+      refsT.boundBody.innerHTML = `Tour = <strong style="color: var(--accent-${within ? "green" : "red"});">${fmt(meta.tourCost, 4)}</strong>, 2·MST = ${fmt(2 * meta.mstCost, 4)}, MST = ${fmt(meta.mstCost, 4)}.${optStr} Bound holds: <strong style="color: var(--accent-${within ? "green" : "red"});">Tour ≤ 2·MST</strong> ${within ? "✓" : "✗"}.`;
+
+      refsT.compareNote.textContent = `n = ${meta.cities.length}. MST = ${fmt(meta.mstCost, 4)}; tour = ${fmt(meta.tourCost, 4)}; ratio Tour/MST = ${fmt(meta.ratio, 4)}.`;
+    }
+
+    function renderProblemContextT() {
+      const meta = stateT.meta;
+      if (meta.mstCost === null || meta.mstCost === undefined) {
+        refsT.problemBox.innerHTML = `<div class="insight-title">Computational Problem Context</div><div>Build steps to generate a concrete problem statement and algorithm fit.</div>`;
+        return;
+      }
+      const n = meta.cities.length;
+      refsT.problemBox.innerHTML = `
+        <div class="insight-title">Computational Problem Context</div>
+        <div><strong>Problem:</strong> visit ${n} cities once each and return home, minimizing total Euclidean distance.</div>
+        <div style="margin-top: 6px;"><strong>Why metric matters:</strong> the triangle inequality d(u,w) ≤ d(u,v) + d(v,w) is what makes shortcutting safe. On a non-metric graph the 2-approximation does not hold.</div>
+        <div style="margin-top: 6px;"><strong>Why MST-based 2-approx:</strong> exact TSP is NP-hard. MST is computable in O(n²) (Prim) and gives a provable bound: Tour ≤ 2·MST ≤ 2·OPT.</div>
+      `;
+    }
+
+    function renderComplexityDepthT() {
+      const meta = stateT.meta;
+      if (meta.mstCost === null || meta.mstCost === undefined) {
+        refsT.depthBox.innerHTML = `<div class="insight-title">Complexity and Depth Reasoning</div><div>Recurrence: O(n²) Prim + O(n) DFS + O(n) shortcut = O(n²) total. Comparison with brute-force O(n!) optimal tour appears after Build Steps.</div>`;
+        return;
+      }
+      const n = meta.cities.length;
+      let perms;
+      if (n >= 1) {
+        let p = 1;
+        for (let k = 2; k < n; k += 1) p *= k;
+        perms = p;
+      } else {
+        perms = 0;
+      }
+      refsT.depthBox.innerHTML = `
+        <div class="insight-title">Complexity and Depth Reasoning</div>
+        <div><strong>Phases:</strong> Prim O(n²) (dense graph) + DFS preorder O(n) + shortcut O(n).</div>
+        <div style="margin-top: 6px;"><strong>For n = ${n}:</strong> approximation runs in O(${n}²) = ${n * n} operations. Brute-force optimal tour explores (n−1)!/2 ≈ ${perms / 2} permutations.</div>
+        <div style="margin-top: 6px;"><strong>Bound:</strong> Tour ≤ 2·MST ≤ 2·OPT — independent of n. Christofides tightens to 3/2 using a perfect matching on odd-degree vertices but is harder.</div>
+      `;
+    }
+
+    function renderStepT(index, shouldTrackHistory = true) {
+      if (index < 0 || index >= stateT.totalSteps) return;
+      stateT.currentStep = index;
+      const step = stateT.steps[index];
+      renderStatsT(step);
+      renderPseudocodeT(step.pseudoLine);
+      renderExplanationT(step);
+      renderMainSvgT(step);
+      renderWalkPanelT(step);
+      renderResultPanelT();
+      renderProblemContextT();
+      renderComplexityDepthT();
+      renderLegendT();
+      refsT.vizCaption.textContent = step.detail || "";
+      if (shouldTrackHistory) pushHistoryT(step);
+      renderHistoryT();
+      updateControlsT();
+    }
+
+    function stopTimerT() {
+      if (stateT.timer) { clearInterval(stateT.timer); stateT.timer = null; }
+    }
+
+    function startPlaybackTimerT() {
+      stopTimerT();
+      const baseDelay = 800;
+      const delay = baseDelay / stateT.speed;
+      stateT.timer = setInterval(() => {
+        if (stateT.currentStep + 1 >= stateT.totalSteps) {
+          stopTimerT();
+          stateT.status = "done";
+          updateControlsT();
+          return;
+        }
+        renderStepT(stateT.currentStep + 1, true);
+      }, delay);
+    }
+
+    function playT() {
+      if (stateT.status === "playing" || !stateT.totalSteps) return;
+      if (stateT.currentStep >= stateT.totalSteps - 1) return;
+      stateT.status = "playing";
+      updateControlsT();
+      startPlaybackTimerT();
+    }
+
+    function stepForwardT() {
+      if (!stateT.totalSteps) return;
+      if (stateT.currentStep + 1 >= stateT.totalSteps) {
+        stateT.status = "done";
+        updateControlsT();
+        return;
+      }
+      renderStepT(stateT.currentStep + 1, true);
+      if (stateT.currentStep + 1 >= stateT.totalSteps) stateT.status = "done";
+      else stateT.status = "ready";
+      updateControlsT();
+    }
+
+    function pauseT() {
+      if (stateT.status !== "playing") return;
+      stopTimerT();
+      stateT.status = "paused";
+      updateControlsT();
+    }
+
+    function resetT() {
+      stopTimerT();
+      stateT.status = "idle";
+      stateT.steps = [];
+      stateT.totalSteps = 0;
+      stateT.currentStep = 0;
+      stateT.history = [];
+      stateT.counters = { edgesAdded: 0, distEvals: 0, walkLength: 0 };
+      stateT.meta.mstEdges = [];
+      stateT.meta.mstCost = null;
+      stateT.meta.walk = [];
+      stateT.meta.walkCost = null;
+      stateT.meta.tour = [];
+      stateT.meta.tourCost = null;
+      stateT.meta.optimalCost = null;
+      stateT.meta.optimalTour = null;
+      stateT.meta.ratio = null;
+      showErrorT([]);
+      renderStatsT(null);
+      renderPseudocodeT(-1);
+      renderExplanationT(null);
+      renderMainSvgT(null);
+      renderWalkPanelT(null);
+      renderResultPanelT();
+      renderProblemContextT();
+      renderComplexityDepthT();
+      renderLegendT();
+      refsT.vizCaption.textContent = "Build steps to begin.";
+      renderHistoryT();
+      updateControlsT();
+    }
+
+    function jumpToStepT(index) {
+      if (index < 0 || index >= stateT.totalSteps) return;
+      stopTimerT();
+      stateT.status = (index >= stateT.totalSteps - 1) ? "done" : "ready";
+      renderStepT(index, false);
+      updateControlsT();
+    }
+
+    function loadCitiesFromInput() {
+      const txt = refsT.pointsInput.value;
+      const { cities, issues } = parseCities(txt);
+      if (issues.length) { showErrorT(issues); return null; }
+      if (cities.length < 2) { showErrorT(["Need at least 2 cities for a tour."]); return null; }
+      if (cities.length > 20) { showErrorT([`Too many cities (${cities.length}). Cap is 20 to keep the visualization smooth.`]); return null; }
+      showErrorT([]);
+      return reindexCities(cities);
+    }
+
+    function buildStepsT() {
+      try {
+        stopTimerT();
+        showErrorT([]);
+        const cs = loadCitiesFromInput();
+        if (!cs) return;
+        stateT.meta.cities = cs;
+        stateT.meta.bbox = computeBBox(cs);
+        const built = buildTSPSteps({ cities: cs });
+        if (!built || !Array.isArray(built.steps) || built.steps.length === 0) {
+          showErrorT(["Build failed: no steps were produced."]);
+          return;
+        }
+        stateT.steps = built.steps;
+        stateT.totalSteps = built.steps.length;
+        stateT.currentStep = 0;
+        stateT.speed = SPEED_MAP[Number(refsT.speedSlider.value)];
+        stateT.meta = Object.assign({}, stateT.meta, built.meta);
+        stateT.history = [];
+        stateT.status = "ready";
+        renderStepT(0, true);
+        updateControlsT();
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        showErrorT([`Build failed with runtime error: ${msg}`]);
+      }
+    }
+
+    function clearAllT() {
+      if (stateT.status === "playing") return;
+      refsT.pointsInput.value = "";
+      stateT.meta.cities = [];
+      resetT();
+      renderMainSvgT(null);
+    }
+
+    function loadIntoInputT(cities) {
+      refsT.pointsInput.value = citiesToText(cities);
+      stateT.meta.cities = reindexCities(cities);
+      stateT.meta.bbox = computeBBox(stateT.meta.cities);
+      resetT();
+      renderMainSvgT(null);
+    }
+
+    function applyPresetT(idx) {
+      if (stateT.status === "playing") return;
+      let cs;
+      if (idx === 1) {
+        cs = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 3 }];
+      } else if (idx === 2) {
+        cs = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }, { x: 0, y: 3 }];
+      } else if (idx === 3) {
+        cs = [];
+        for (let i = 0; i < 8; i += 1) {
+          cs.push({ x: Math.round(Math.random() * 30 * 10) / 10, y: Math.round(Math.random() * 22 * 10) / 10 });
+        }
+      } else if (idx === 4) {
+        cs = [{ x: 15, y: 15 }];
+        const k = 6;
+        for (let i = 0; i < k; i += 1) {
+          const t = (i / k) * 2 * Math.PI;
+          cs.push({ x: Math.round((15 + 10 * Math.cos(t)) * 10) / 10, y: Math.round((15 + 10 * Math.sin(t)) * 10) / 10 });
+        }
+      }
+      loadIntoInputT(cs);
+    }
+
+    function randomizeCitiesT() {
+      if (stateT.status === "playing") return;
+      let n = Math.floor(Number(refsT.randomCount.value));
+      if (!Number.isFinite(n)) n = 8;
+      n = Math.max(3, Math.min(20, n));
+      const cs = [];
+      for (let i = 0; i < n; i += 1) {
+        cs.push({ x: Math.round(Math.random() * 30 * 10) / 10, y: Math.round(Math.random() * 22 * 10) / 10 });
+      }
+      loadIntoInputT(cs);
+    }
+
+    function loadButtonT() {
+      if (stateT.status === "playing") return;
+      const cs = loadCitiesFromInput();
+      if (!cs) return;
+      stateT.meta.cities = cs;
+      stateT.meta.bbox = computeBBox(cs);
+      resetT();
+      renderMainSvgT(null);
+    }
+
+    function bindCanvasClickT() {
+      refsT.mainSvg.addEventListener("click", (ev) => {
+        if (stateT.status === "playing") return;
+        if (refsT.clickMode.value !== "add") return;
+        const rect = refsT.mainSvg.getBoundingClientRect();
+        const vbx = (ev.clientX - rect.left) / rect.width * 1100;
+        const vby = (ev.clientY - rect.top) / rect.height * 460;
+        if (vbx < VIZ.x0 || vbx > VIZ.x0 + VIZ.w || vby < VIZ.y0 || vby > VIZ.y0 + VIZ.h) return;
+        const bbox = stateT.meta.cities.length ? stateT.meta.bbox : { minX: 0, maxX: 30, minY: 0, maxY: 22 };
+        const x = Math.round(unmapX(bbox, vbx) * 10) / 10;
+        const y = Math.round(unmapY(bbox, vby) * 10) / 10;
+        const next = cloneCities(stateT.meta.cities);
+        next.push({ id: cityLabel(next.length), x, y });
+        loadIntoInputT(next);
+      });
+
+      refsT.mainSvg.addEventListener("contextmenu", (ev) => {
+        if (refsT.clickMode.value !== "add") return;
+        ev.preventDefault();
+        if (stateT.status === "playing") return;
+        if (!stateT.meta.cities.length) return;
+        const rect = refsT.mainSvg.getBoundingClientRect();
+        const vbx = (ev.clientX - rect.left) / rect.width * 1100;
+        const vby = (ev.clientY - rect.top) / rect.height * 460;
+        const bbox = stateT.meta.bbox;
+        const tx = unmapX(bbox, vbx);
+        const ty = unmapY(bbox, vby);
+        let bestIdx = -1, bestD = Infinity;
+        for (let i = 0; i < stateT.meta.cities.length; i += 1) {
+          const c = stateT.meta.cities[i];
+          const d = Math.hypot(c.x - tx, c.y - ty);
+          if (d < bestD) { bestD = d; bestIdx = i; }
+        }
+        if (bestIdx === -1) return;
+        const next = stateT.meta.cities.filter((_, i) => i !== bestIdx);
+        loadIntoInputT(next);
+      });
+    }
+
+    function bindEventsT() {
+      refsT.speedSlider.addEventListener("input", () => {
+        const speed = SPEED_MAP[Number(refsT.speedSlider.value)];
+        stateT.speed = speed;
+        refsT.speedLabel.textContent = `${speed}x`;
+        if (stateT.status === "playing") startPlaybackTimerT();
+      });
+      refsT.buildBtn.addEventListener("click", buildStepsT);
+      refsT.stepBtn.addEventListener("click", stepForwardT);
+      refsT.playBtn.addEventListener("click", playT);
+      refsT.pauseBtn.addEventListener("click", pauseT);
+      refsT.resetBtn.addEventListener("click", resetT);
+      refsT.loadBtn.addEventListener("click", loadButtonT);
+      refsT.clearBtn.addEventListener("click", clearAllT);
+      refsT.randomizeBtn.addEventListener("click", randomizeCitiesT);
+      refsT.preset1.addEventListener("click", () => applyPresetT(1));
+      refsT.preset2.addEventListener("click", () => applyPresetT(2));
+      refsT.preset3.addEventListener("click", () => applyPresetT(3));
+      refsT.preset4.addEventListener("click", () => applyPresetT(4));
+      bindCanvasClickT();
+    }
+
+    function initialRenderT() {
+      initPseudocodeT();
+      refsT.speedLabel.textContent = `${SPEED_MAP[Number(refsT.speedSlider.value)]}x`;
+      const initial = loadCitiesFromInput();
+      if (initial) {
+        stateT.meta.cities = initial;
+        stateT.meta.bbox = computeBBox(initial);
+      }
+      renderLegendT();
+      renderStatsT(null);
+      renderPseudocodeT(-1);
+      renderExplanationT(null);
+      renderMainSvgT(null);
+      renderWalkPanelT(null);
+      renderResultPanelT();
+      renderProblemContextT();
+      renderComplexityDepthT();
+      renderHistoryT();
+      updateControlsT();
+    }
+
+    bindEventsT();
+    initialRenderT();
+
+    // Cross-algorithm keyboard shortcuts: 1-4 jump to a lesson.
+    document.addEventListener("keydown", function (e) {
+      if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var map = { "1": "strassen.html", "2": "part2_extended_euclidean.html", "3": "part3_closest_pair.html", "4": "part4_metric_tsp.html" };
+      if (map[e.key]) { window.location.href = map[e.key]; }
+    });
+
+    // Floating pseudocode tooltip: follows the cursor instead of overflowing the panel.
+    (function () {
+      var panel = document.querySelector(".pseudocode-panel");
+      if (!panel) return;
+      panel.querySelectorAll(".tooltip").forEach(function (el) { el.style.display = "none"; });
+
+      var floater = document.getElementById("__pseudoTip");
+      if (!floater) {
+        floater = document.createElement("div");
+        floater.id = "__pseudoTip";
+        floater.style.cssText = "position: fixed; pointer-events: none; background: var(--bg-tertiary); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 12px; color: var(--text-primary); z-index: 9999; max-width: 360px; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.5); opacity: 0; transition: opacity 120ms ease; transform: translate(-50%, calc(-100% - 12px)); white-space: normal;";
+        document.body.appendChild(floater);
+      }
+
+      panel.addEventListener("mousemove", function (ev) {
+        var line = ev.target.closest && ev.target.closest(".pseudo-line");
+        if (!line) { floater.style.opacity = "0"; return; }
+        var tipEl = line.querySelector(".tooltip");
+        var text = tipEl ? tipEl.textContent.trim() : "";
+        if (!text) { floater.style.opacity = "0"; return; }
+        floater.textContent = text;
+        var x = ev.clientX;
+        var y = ev.clientY - 6;
+        var margin = 8;
+        var w = floater.offsetWidth || 280;
+        if (x - w / 2 < margin) x = w / 2 + margin;
+        if (x + w / 2 > window.innerWidth - margin) x = window.innerWidth - margin - w / 2;
+        floater.style.left = x + "px";
+        floater.style.top = y + "px";
+        floater.style.opacity = "1";
+      });
+
+      panel.addEventListener("mouseleave", function () { floater.style.opacity = "0"; });
+    })();
+  </script>
+</body>
+</html>

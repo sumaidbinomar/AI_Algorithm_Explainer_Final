@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BSD 404 Algorithms II - Interactive teaching tool for LP: The Simplex Method, Strassen's Fast Matrix Multiplication, and Diffie-Hellman Key Exchange" />
+  <title>BSD 404 - Algorithms II Interactive Teaching Tool</title>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --border: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --accent-blue: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-red: #f85149;
+      --accent-yellow: #d29922;
+      --accent-purple: #bc8cff;
+      --accent-orange: #ffa657;
+      --accent-teal: #39d353;
+      --highlight-line: #1f2937;
+      --shadow: rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 14px;
+      background: linear-gradient(140deg, #0d1117 0%, #111a25 45%, #0d1117 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    #app-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(22, 27, 34, 0.9);
+      backdrop-filter: blur(6px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .subhead {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .part-chip {
+      border: 1px solid rgba(88, 166, 255, 0.5);
+      color: var(--accent-blue);
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: rgba(88, 166, 255, 0.1);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .header-student {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      white-space: nowrap;
+      align-self: center;
+      text-align: right;
+      padding-top: 2px;
+    }
+
+    .header-tabs {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 20px 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      width: auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: linear-gradient(180deg, #253247, #1d2738);
+      border: 1px solid #3a4a65;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .tab-btn.active {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.18);
+      background: linear-gradient(180deg, #2e4e79, #244061);
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .layout {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      max-width: 1600px;
+      margin: 12px auto 16px;
+      padding: 0 16px;
+      align-items: flex-start;
+    }
+
+    .left-panel {
+      width: 400px;
+      min-width: 360px;
+      flex-shrink: 0;
+      border-right: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: transparent;
+    }
+
+    .right-panel {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto auto;
+      gap: 12px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(22, 27, 34, 0.85);
+      box-shadow: 0 10px 24px var(--shadow);
+      transition: opacity 150ms ease;
+    }
+
+    .panel-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .panel-body {
+      padding: 12px;
+    }
+
+    .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    input,
+    select,
+    button,
+    textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+      font: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+    }
+
+    button {
+      cursor: pointer;
+      background: linear-gradient(180deg, #253247, #1d2738);
+      border-color: #3a4a65;
+      font-weight: 600;
+    }
+
+    button:hover {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.15);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      border-radius: 999px;
+      font-size: 12px;
+      padding: 7px 10px;
+      background: linear-gradient(180deg, #27303d, #1d2633);
+      border-color: #384659;
+    }
+
+    .playback-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(64px, 1fr));
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #2a4d7f, #233b5f);
+      border-color: #4b75b3;
+    }
+
+    .btn-warn {
+      background: linear-gradient(180deg, #5f4a22, #483817);
+      border-color: #8f6f2f;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #633031, #4d2526);
+      border-color: #9d4949;
+    }
+
+    button:disabled,
+    .disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .small-note {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .status-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-counter {
+      font-size: 13px;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: rgba(13, 17, 23, 0.4);
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      background: rgba(139, 148, 158, 0.1);
+      min-width: 80px;
+      text-align: center;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .viz-wrap {
+      padding: 12px;
+    }
+
+    .viz-meta {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .coord-chip {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.55);
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 6px 8px;
+      line-height: 1.3;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+    }
+
+    .coord-chip strong {
+      color: var(--text-primary);
+      margin-right: 6px;
+    }
+
+    #simplexSvg {
+      width: 100%;
+      height: auto;
+      background: radial-gradient(circle at 70% 20%, #1b2638 0%, #161b22 45%, #121820 100%);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    #s3_protocolSvg,
+    #s3_mixSvg {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 15%, #17283a 0%, #141d29 50%, #121820 100%);
+    }
+
+    .dlp-box {
+      border: 1px solid rgba(248, 81, 73, 0.6);
+      border-radius: 8px;
+      background: rgba(248, 81, 73, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .modexp-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 240px;
+    }
+
+    .modexp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+    }
+
+    .modexp-table th,
+    .modexp-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .modexp-table thead th {
+      position: sticky;
+      top: 0;
+      background: #1f2732;
+      z-index: 1;
+    }
+
+    .modexp-active {
+      background: rgba(88, 166, 255, 0.16);
+    }
+
+    .tableau-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .tableau {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 13px;
+      background: var(--bg-secondary);
+    }
+
+    .tableau th,
+    .tableau td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: center;
+      transition: background 180ms ease;
+      min-width: 48px;
+    }
+
+    .tableau thead th {
+      background: #1f2732;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .z-row td {
+      border-top: 2px solid #4f5d73;
+    }
+
+    .pivot-col {
+      background: rgba(88, 166, 255, 0.18);
+    }
+
+    .pivot-row td {
+      background: rgba(255, 166, 87, 0.14);
+    }
+
+    .pivot-cell {
+      background: rgba(210, 153, 34, 0.35) !important;
+      border-color: var(--accent-yellow) !important;
+      box-shadow: inset 0 0 0 2px rgba(210, 153, 34, 0.55);
+    }
+
+    .flash {
+      animation: flashCell 340ms ease;
+    }
+
+    @keyframes flashCell {
+      0% {
+        background: rgba(63, 185, 80, 0.45);
+      }
+      100% {
+        background: inherit;
+      }
+    }
+
+    .pulse {
+      animation: pulseVertex 1.15s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes pulseVertex {
+      0% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.25); }
+      100% { opacity: 0.35; transform: scale(1); }
+    }
+
+    .pseudocode-panel {
+      max-height: 240px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-tertiary);
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 13px;
+    }
+
+    .pseudo-line {
+      position: relative;
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 10px;
+      padding: 6px 10px;
+      border-left: 3px solid transparent;
+      transition: background 100ms ease;
+    }
+
+    .pseudo-line:hover {
+      background: rgba(88, 166, 255, 0.08);
+    }
+
+    .line-num {
+      color: var(--text-secondary);
+      text-align: right;
+      user-select: none;
+    }
+
+    .active-line {
+      background: var(--highlight-line);
+      border-left-color: var(--accent-blue);
+    }
+
+    .tooltip {
+      display: none;
+      position: absolute;
+      top: -2px;
+      left: calc(100% + 8px);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-primary);
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .pseudo-line:hover .tooltip {
+      display: block;
+    }
+
+    .explanation-box {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.08);
+      padding: 10px;
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .explanation-body {
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    code {
+      background: rgba(13, 17, 23, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.6);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .history-wrapper {
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .history-table th,
+    .history-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .history-table thead th {
+      position: sticky;
+      top: 0;
+      background: #1f2732;
+      z-index: 1;
+    }
+
+    .history-table tr {
+      cursor: pointer;
+    }
+
+    .history-table tr:hover {
+      background: rgba(88, 166, 255, 0.12);
+    }
+
+    .history-active {
+      border-left: 3px solid var(--accent-blue);
+      background: rgba(88, 166, 255, 0.16);
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 8px;
+      border: 1px solid rgba(248, 81, 73, 0.7);
+      background: rgba(248, 81, 73, 0.12);
+      color: #ffd5d2;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .constraint-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: rgba(13, 17, 23, 0.4);
+      margin-bottom: 8px;
+    }
+
+    .constraint-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .constraint-actions button {
+      width: auto;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .edu-section {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.45);
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .edu-title {
+      cursor: default;
+      font-weight: 700;
+      padding: 10px;
+      border-bottom: 1px solid transparent;
+    }
+
+    details[open] .edu-title {
+      border-bottom-color: var(--border);
+    }
+
+    .edu-body {
+      padding: 10px;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .concept-box {
+      border: 1px solid rgba(63, 185, 80, 0.6);
+      border-radius: 8px;
+      background: rgba(63, 185, 80, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    .concept-title {
+      color: var(--accent-green);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .worked-box {
+      border: 1px solid rgba(210, 153, 34, 0.6);
+      border-radius: 8px;
+      background: rgba(210, 153, 34, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+
+    .insight-box {
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .insight-title {
+      color: var(--accent-blue);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .comparison-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.52);
+      padding: 8px;
+    }
+
+    .comparison-title {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 5px;
+    }
+
+    .comparison-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .comparison-value.good {
+      color: var(--accent-green);
+    }
+
+    .comparison-value.warn {
+      color: var(--accent-yellow);
+    }
+
+    .parallel-control-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mini-note {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    .test-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .test-summary {
+      margin-top: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .attack-box {
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .duality-box {
+      border: 1px solid rgba(57, 211, 83, 0.6);
+      border-radius: 8px;
+      background: rgba(57, 211, 83, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .duality-ok {
+      color: var(--accent-green);
+      font-weight: 700;
+    }
+
+    .algo-overview-wrap {
+      max-width: 1600px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+
+    .algo-overview {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: linear-gradient(140deg, rgba(22, 27, 34, 0.92) 0%, rgba(19, 29, 43, 0.92) 55%, rgba(13, 17, 23, 0.92) 100%);
+      box-shadow: 0 10px 24px var(--shadow);
+      overflow: hidden;
+    }
+
+    .algo-overview-summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      font-weight: 700;
+      border-bottom: 1px solid transparent;
+    }
+
+    .overview-toggle {
+      border: 1px solid #4b75b3;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: rgba(88, 166, 255, 0.12);
+      line-height: 1;
+      user-select: none;
+    }
+
+    .overview-toggle::before {
+      content: "Expand";
+    }
+
+    .algo-overview[open] .overview-toggle::before {
+      content: "Collapse";
+    }
+
+    .algo-overview-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .algo-overview[open] .algo-overview-summary {
+      border-bottom-color: var(--border);
+    }
+
+    .algo-overview-body {
+      padding: 14px;
+    }
+
+    .algo-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .algo-overview-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(13, 17, 23, 0.52);
+      padding: 10px;
+    }
+
+    .algo-overview-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      color: var(--accent-blue);
+    }
+
+    .algo-overview-card p {
+      margin: 0;
+      color: var(--text-primary);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .header-inner {
+        align-items: flex-start;
+      }
+
+      .header-student {
+        white-space: normal;
+        text-align: left;
+        align-self: flex-start;
+        padding-top: 0;
+      }
+
+      .algo-overview-wrap {
+        margin-top: 12px;
+        padding: 0 12px;
+      }
+
+      .algo-overview-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .layout {
+        flex-direction: column;
+        margin: 10px auto 14px;
+        padding: 0 12px;
+      }
+
+      .header-tabs {
+        padding: 0 12px 12px;
+      }
+
+      .left-panel {
+        width: 100%;
+        min-width: 0;
+        max-height: none;
+        border-bottom: none;
+      }
+
+      .right-panel {
+        max-height: none;
+      }
+
+      .tooltip {
+        left: 6px;
+        top: 100%;
+        margin-top: 4px;
+      }
+
+      .viz-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="app-header">
+    <div class="header-inner">
+      <div>
+        <div class="title-row">
+          <h1 id="activeMainTitle">Strassen's Fast Matrix Multiplication</h1>
+          <div class="part-chip" id="activePartChip">CLO-2</div>
+        </div>
+        <div class="subhead" id="activeSubhead">BSD 404 - Algorithms II | Dr. Arash Kermani | Fast Matrix Multiplication, Parallel Algorithms &amp; FFT</div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; align-self: center;">
+        <div class="header-student" id="studentInfo">Student: Sumaid Bin Omar | ID: 20220001454</div>
+        <a href="index.html" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(88, 166, 255, 0.45); background: rgba(88, 166, 255, 0.1); color: #58a6ff; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background 180ms ease, border-color 180ms ease;" onmouseover="this.style.background='rgba(88, 166, 255, 0.18)'; this.style.borderColor='rgba(88, 166, 255, 0.7)';" onmouseout="this.style.background='rgba(88, 166, 255, 0.1)'; this.style.borderColor='rgba(88, 166, 255, 0.45)';">← Back to Home</a>
+      </div>
+    </div>
+    <div class="header-tabs">
+      <a href="strassen.html" class="tab-btn active" style="text-decoration: none; display: inline-block;">Part 1: Strassen's Fast Matrix Multiplication</a>
+      <a href="part2_extended_euclidean.html" class="tab-btn" style="text-decoration: none; display: inline-block;">Part 2: Extended Euclidean &amp; Modular Inverse</a>
+      <a href="part3_closest_pair.html" class="tab-btn" style="text-decoration: none; display: inline-block;">Part 3: Closest Pair of Points (Divide &amp; Conquer)</a>
+      <a href="part4_metric_tsp.html" class="tab-btn" style="text-decoration: none; display: inline-block;">Part 4: 2-Approximation for Metric TSP</a>
+    </div>
+  </header>
+
+  <div id="tab-part2" class="tab-section active">
+    <section class="algo-overview-wrap">
+      <details class="algo-overview" open>
+        <summary class="algo-overview-summary">
+          <span>Part 1: Strassen's Fast Matrix Multiplication</span>
+          <span class="overview-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="algo-overview-body">
+          <div class="algo-overview-grid">
+            <article class="algo-overview-card">
+              <h3>What It Solves</h3>
+              <p>Strassen computes matrix multiplication faster than classical O(n^3) by reducing the number of block multiplications. It targets dense square matrices and demonstrates algorithmic speedup through algebraic restructuring.</p>
+            </article>
+            <article class="algo-overview-card">
+              <h3>How It Works</h3>
+              <p>Each matrix is partitioned into four quadrants. Instead of 8 quadrant multiplications, Strassen derives 7 products (P1..P7) and combines them to obtain C11..C22. The same idea applies recursively to submatrices until reaching a base case.</p>
+            </article>
+            <article class="algo-overview-card">
+              <h3>When To Use It</h3>
+              <p>It is most useful for larger matrix sizes where multiplication cost dominates addition overhead. Practical implementations usually switch to classical multiplication below a cutoff size for better cache behavior and numerical stability control.</p>
+            </article>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section class="algo-overview-wrap">
+      <details class="algo-overview" open>
+        <summary class="algo-overview-summary">
+          <span>Educational Content & Learning Guide</span>
+          <span class="overview-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="algo-overview-body">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="insight-box" id="s2_problemBox">
+                <div class="insight-title">Computational Problem Context</div>
+                <div>Build steps to generate a concrete problem statement and algorithm fit.</div>
+              </div>
+              <div class="concept-box">
+                <div class="concept-title">Key Insight: 7 Independent Subproducts</div>
+                <div>P1 to P7 have no mutual data dependency after partitioning. This enables parallel evaluation.</div>
+              </div>
+              <div class="concept-box">
+                <div class="concept-title">Why 7 Instead of 8 Changes Everything</div>
+                <div>The naive block recursion T(n) = 8·T(n/2) + O(n²) solves to O(n³) — identical to classical multiplication, no improvement at all. Strassen's T(n) = 7·T(n/2) + O(n²) solves to <strong>O(n<sup>log₂7</sup>) ≈ O(n<sup>2.807</sup>)</strong>. Saving a single multiplication per recursion level moves the asymptotic exponent from 3 down to 2.807, and that gap compounds at every level. At recursion depth k = log₂n the multiplication count drops from 8<sup>k</sup> = n³ down to 7<sup>k</sup> = n<sup>2.807</sup> — the gap widens fast as n grows.</div>
+              </div>
+              <div class="concept-box" style="border-color: rgba(210, 153, 34, 0.6); background: rgba(210, 153, 34, 0.10);">
+                <div class="concept-title" style="color: var(--accent-yellow);">Strassen Recurses on Submatrix <em>Sums</em>, Not Just Submatrices</div>
+                <div>The recursive calls inside Strassen are not pure quadrant products. P1 multiplies (A11 + A22) by (B11 + B22); P6 multiplies (A21 − A11) by (B11 + B12); and so on. The inputs to each recursion are <em>linear combinations</em> of quadrants — that is exactly what lets seven products encode the information of eight quadrant pair-products through algebraic substitution. The cost is the extra O(n²) additions you see in the recurrence, which is also why Strassen's gain is invisible on tiny matrices: the addition overhead dominates until n is large enough.</div>
+              </div>
+              <div class="concept-box" style="border-color: rgba(188, 140, 255, 0.55); background: rgba(188, 140, 255, 0.08);">
+                <div class="concept-title" style="color: var(--accent-purple);">Crossover: Theoretical vs Practical</div>
+                <div>The complexity chart shows where Strassen's curve crosses the naive curve in pure operation count — in this idealized model that happens at <strong>n ≈ 2</strong>. In practice, production libraries do <strong>not</strong> switch to Strassen until <strong>n ≈ 64–128 or higher</strong>: Strassen has larger constants (many extra additions, worse cache locality, less SIMD-friendly memory access) and slightly worse numerical stability. Real-world BLAS/LAPACK implementations use Strassen only above a tuned cutoff and fall back to classical multiplication below it.</div>
+              </div>
+              <div class="insight-box" id="s2_depthBox">
+                <div class="insight-title">Complexity and Depth Reasoning</div>
+                <div>Recurrence, work, and span analysis will appear after Build Steps.</div>
+              </div>
+              <section class="edu-section" style="margin-top: 10px;">
+                <div class="edu-title">Worked Example (2x2)</div>
+                <div class="worked-box">A = [1 2; 3 4], B = [5 6; 7 8]
+P1=(1+4)(5+8)=65, P2=(3+4)5=35, P3=1(6-8)=-2
+P4=4(7-5)=8, P5=(1+2)8=24, P6=(3-1)(5+6)=22, P7=(2-4)(7+8)=-30
+C11=65+8-24-30=19, C12=-2+24=22
+C21=35+8=43, C22=65-35-2+22=50</div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </details>
+    </section>
+    <main class="layout">
+      <aside class="left-panel">
+        <section class="panel">
+          <div class="panel-header">Strassen Input</div>
+          <div class="panel-body">
+            <div>
+              <label class="label" for="s2_size">Matrix Size</label>
+              <select id="s2_size">
+                <option value="2">2x2</option>
+                <option value="4">4x4</option>
+              </select>
+            </div>
+
+            <div style="margin-top: 10px;" class="label">Matrix A</div>
+            <div id="s2_matrixA"></div>
+
+            <div style="margin-top: 10px;" class="label">Matrix B</div>
+            <div id="s2_matrixB"></div>
+
+            <div style="margin-top: 8px;" class="grid-2">
+              <button type="button" id="s2_randomizeBtn">Randomize Matrices</button>
+              <button type="button" id="s2_applyIdentityBtn">A = Identity</button>
+            </div>
+
+            <div style="margin-top: 10px;" class="label">Preset Examples</div>
+            <div class="preset-row">
+              <button class="preset-btn" type="button" id="s2_preset1" title="2x2 trace P1-P7">Preset 1</button>
+              <button class="preset-btn" type="button" id="s2_preset2" title="4x4 one recursion level">Preset 2</button>
+              <button class="preset-btn" type="button" id="s2_preset3" title="Identity times arbitrary matrix">Preset 3</button>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <label class="label" for="s2_speedSlider">Speed: <span id="s2_speedLabel">1x</span></label>
+              <input type="range" min="0" max="4" step="1" value="2" id="s2_speedSlider" />
+            </div>
+
+            <div style="margin-top: 10px;" class="playback-row">
+              <button type="button" class="btn-primary" id="s2_buildBtn">Build Steps</button>
+              <button type="button" id="s2_stepBtn">Step</button>
+              <button type="button" id="s2_playBtn">Play</button>
+              <button type="button" class="btn-warn" id="s2_pauseBtn">Pause</button>
+              <button type="button" class="btn-danger" id="s2_resetBtn">Reset</button>
+            </div>
+
+            <div class="status-wrap" style="margin-top: 10px;">
+              <div class="step-counter">Step <span id="s2_stepCurrent">0</span> / <span id="s2_stepTotal">0</span></div>
+              <div class="status-badge" id="s2_statusBadge">Idle</div>
+            </div>
+
+            <div class="error-box" id="s2_errorBox"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Live Statistics</div>
+          <div class="panel-body">
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-value" id="s2_cntMultiplications">0</div>
+                <div class="stat-label">Multiplications</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="s2_cntAdditions">0</div>
+                <div class="stat-label">Additions</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="s2_cntRecCalls">0</div>
+                <div class="stat-label">Recursive Calls</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="right-panel">
+        <section class="panel">
+          <div class="panel-header">
+            <span>Partition + P1..P7 + Result C</span>
+            <span class="small-note" id="s2_vizCaption">Build steps to begin.</span>
+          </div>
+          <div class="viz-wrap">
+            <svg id="s2_mainSvg" viewBox="0 0 1100 460" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="legend" id="s2_legend"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Recursion Tree + Complexity Chart</div>
+          <div class="panel-body">
+            <svg id="s2_treeSvg" viewBox="0 0 1100 230" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary);"></svg>
+            <svg id="s2_chartSvg" viewBox="0 0 1100 240" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 10px; background: var(--bg-secondary);"></svg>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Naive vs Strassen + Parallel Efficiency</div>
+          <div class="panel-body">
+            <div class="comparison-grid">
+              <div class="comparison-card">
+                <div class="comparison-title">Naive Multiplications</div>
+                <div class="comparison-value" id="s2_cmpNaiveMul">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Strassen Multiplications</div>
+                <div class="comparison-value" id="s2_cmpStrassenMul">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Naive Additions</div>
+                <div class="comparison-value" id="s2_cmpNaiveAdd">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Strassen Additions</div>
+                <div class="comparison-value" id="s2_cmpStrassenAdd">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Multiplication Reduction</div>
+                <div class="comparison-value" id="s2_cmpMulReduction">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Top-level Parallel Speedup</div>
+                <div class="comparison-value" id="s2_cmpParallelSpeedup">-</div>
+              </div>
+            </div>
+
+            <div class="parallel-control-row">
+              <div>
+                <label class="label" for="s2_workerCount">Parallel Workers</label>
+                <select id="s2_workerCount">
+                  <option value="1">1 worker (sequential)</option>
+                  <option value="2">2 workers</option>
+                  <option value="4">4 workers</option>
+                  <option value="7">7 workers (max P1..P7 parallel)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="s2_parallelLevel">Parallel Level</label>
+                <select id="s2_parallelLevel">
+                  <option value="top">Top-level P1..P7</option>
+                  <option value="recursive">Recursive estimate</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="insight-box" id="s2_parallelBox" style="margin-top: 10px;">
+              <div class="insight-title">Parallel Work Distribution</div>
+              <div>Build steps to estimate makespan and efficiency.</div>
+            </div>
+
+            <div class="mini-note" id="s2_compareNote">Build steps to compare operation counts for this exact matrix input.</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Pseudocode + Explanation</div>
+          <div class="panel-body">
+            <div class="pseudocode-panel" id="s2_pseudocodePanel"></div>
+            <div class="explanation-box">
+              <div class="explanation-title" id="s2_explanationTitle">Step 0 - Idle</div>
+              <div class="explanation-body" id="s2_explanationBody">Provide matrix values and click Build Steps.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">History</div>
+          <div class="panel-body">
+            <div class="history-wrapper">
+              <table class="history-table">
+                <thead>
+                  <tr><th>#</th><th>Action</th><th>Detail</th></tr>
+                </thead>
+                <tbody id="s2_historyBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SPEED_MAP = [0.25, 0.5, 1, 2, 4];
+    const MAX_HISTORY = 30;
+
+    function numberFmt(v) {
+      if (v === null || v === undefined || Number.isNaN(v)) {
+        return "-";
+      }
+      const r = Math.abs(v) < 1e-10 ? 0 : v;
+      return Math.abs(r) < 1000 ? r.toFixed(3).replace(/\.000$/, "") : r.toExponential(2);
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function keepLineVisibleInPanel(panel, line) {
+      if (!panel || !line) {
+        return;
+      }
+      const panelRect = panel.getBoundingClientRect();
+      const lineRect = line.getBoundingClientRect();
+      const margin = 8;
+
+      if (lineRect.top < panelRect.top + margin) {
+        panel.scrollTop -= (panelRect.top + margin - lineRect.top);
+      } else if (lineRect.bottom > panelRect.bottom - margin) {
+        panel.scrollTop += (lineRect.bottom - (panelRect.bottom - margin));
+      }
+    }
+
+    const state2 = {
+      status: "idle",
+      steps: [],
+      currentStep: 0,
+      totalSteps: 0,
+      speed: 1,
+      timer: null,
+      history: [],
+      counters: { multiplications: 0, additions: 0, recursiveCalls: 0 },
+      meta: {
+        size: 2,
+        A: [[1, 2], [3, 4]],
+        B: [[5, 6], [7, 8]],
+        formulas: []
+      }
+    };
+
+    const refs2 = {
+      size: document.getElementById("s2_size"),
+      matrixA: document.getElementById("s2_matrixA"),
+      matrixB: document.getElementById("s2_matrixB"),
+      randomizeBtn: document.getElementById("s2_randomizeBtn"),
+      applyIdentityBtn: document.getElementById("s2_applyIdentityBtn"),
+      preset1: document.getElementById("s2_preset1"),
+      preset2: document.getElementById("s2_preset2"),
+      preset3: document.getElementById("s2_preset3"),
+      speedSlider: document.getElementById("s2_speedSlider"),
+      speedLabel: document.getElementById("s2_speedLabel"),
+      buildBtn: document.getElementById("s2_buildBtn"),
+      stepBtn: document.getElementById("s2_stepBtn"),
+      playBtn: document.getElementById("s2_playBtn"),
+      pauseBtn: document.getElementById("s2_pauseBtn"),
+      resetBtn: document.getElementById("s2_resetBtn"),
+      stepCurrent: document.getElementById("s2_stepCurrent"),
+      stepTotal: document.getElementById("s2_stepTotal"),
+      statusBadge: document.getElementById("s2_statusBadge"),
+      errorBox: document.getElementById("s2_errorBox"),
+      cntMultiplications: document.getElementById("s2_cntMultiplications"),
+      cntAdditions: document.getElementById("s2_cntAdditions"),
+      cntRecCalls: document.getElementById("s2_cntRecCalls"),
+      problemBox: document.getElementById("s2_problemBox"),
+      depthBox: document.getElementById("s2_depthBox"),
+      vizCaption: document.getElementById("s2_vizCaption"),
+      mainSvg: document.getElementById("s2_mainSvg"),
+      treeSvg: document.getElementById("s2_treeSvg"),
+      chartSvg: document.getElementById("s2_chartSvg"),
+      cmpNaiveMul: document.getElementById("s2_cmpNaiveMul"),
+      cmpStrassenMul: document.getElementById("s2_cmpStrassenMul"),
+      cmpNaiveAdd: document.getElementById("s2_cmpNaiveAdd"),
+      cmpStrassenAdd: document.getElementById("s2_cmpStrassenAdd"),
+      cmpMulReduction: document.getElementById("s2_cmpMulReduction"),
+      cmpParallelSpeedup: document.getElementById("s2_cmpParallelSpeedup"),
+      workerCount: document.getElementById("s2_workerCount"),
+      parallelLevel: document.getElementById("s2_parallelLevel"),
+      parallelBox: document.getElementById("s2_parallelBox"),
+      compareNote: document.getElementById("s2_compareNote"),
+      legend: document.getElementById("s2_legend"),
+      pseudocodePanel: document.getElementById("s2_pseudocodePanel"),
+      explanationTitle: document.getElementById("s2_explanationTitle"),
+      explanationBody: document.getElementById("s2_explanationBody"),
+      historyBody: document.getElementById("s2_historyBody")
+    };
+
+    const pColors2 = ["#ff7b72", "#58a6ff", "#3fb950", "#d29922", "#bc8cff", "#ffa657", "#39c5cf"];
+
+    const pseudocode2 = [
+      { line: 1, code: "STRASSEN(A, B, n)", tip: "Entry point for recursive multiplication." },
+      { line: 2, code: "  IF n == 1 THEN RETURN A * B", tip: "Base case: scalar multiplication." },
+      { line: 3, code: "  Partition A into A11, A12, A21, A22", tip: "Split A into four equal blocks." },
+      { line: 4, code: "  Partition B into B11, B12, B21, B22", tip: "Split B into four equal blocks." },
+      { line: 5, code: "  P1 = STRASSEN(A11+A22, B11+B22)", tip: "First Strassen product." },
+      { line: 6, code: "  P2 = STRASSEN(A21+A22, B11)", tip: "Second Strassen product." },
+      { line: 7, code: "  P3 = STRASSEN(A11, B12-B22)", tip: "Third Strassen product." },
+      { line: 8, code: "  P4 = STRASSEN(A22, B21-B11)", tip: "Fourth Strassen product." },
+      { line: 9, code: "  P5 = STRASSEN(A11+A12, B22)", tip: "Fifth Strassen product." },
+      { line: 10, code: "  P6 = STRASSEN(A21-A11, B11+B12)", tip: "Sixth Strassen product." },
+      { line: 11, code: "  P7 = STRASSEN(A12-A22, B21+B22)", tip: "Seventh Strassen product." },
+      { line: 12, code: "  C11 = P1 + P4 - P5 + P7", tip: "Top-left result block." },
+      { line: 13, code: "  C12 = P3 + P5", tip: "Top-right result block." },
+      { line: 14, code: "  C21 = P2 + P4", tip: "Bottom-left result block." },
+      { line: 15, code: "  C22 = P1 - P2 + P3 + P6", tip: "Bottom-right result block." },
+      { line: 16, code: "  RETURN C", tip: "Combine blocks into final matrix." }
+    ];
+
+    function showError2(msgs) {
+      if (!msgs || msgs.length === 0) {
+        refs2.errorBox.style.display = "none";
+        refs2.errorBox.innerHTML = "";
+        return;
+      }
+      refs2.errorBox.style.display = "block";
+      refs2.errorBox.innerHTML = msgs.map((m) => `<div>• ${m}</div>`).join("");
+    }
+
+    function initPseudocode2() {
+      refs2.pseudocodePanel.innerHTML = pseudocode2.map((p) => {
+        return `
+          <div class='pseudo-line' data-line='${p.line}'>
+            <span class='line-num'>${p.line}</span>
+            <span class='line-code'>${p.code}</span>
+            <span class='tooltip'>${p.tip}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function createMatrixTableHtml(prefix, size, matrix) {
+      let html = `<table class='tableau'><tbody>`;
+      for (let i = 0; i < size; i += 1) {
+        html += "<tr>";
+        for (let j = 0; j < size; j += 1) {
+          const v = matrix && matrix[i] ? matrix[i][j] : 0;
+          html += `<td style='padding:4px;'><input type='number' step='any' id='${prefix}_${i}_${j}' value='${v}' style='min-width:62px; padding:6px; text-align:center;' /></td>`;
+        }
+        html += "</tr>";
+      }
+      html += "</tbody></table>";
+      return html;
+    }
+
+    function renderMatrixInputs2() {
+      const size = Number(refs2.size.value);
+      refs2.matrixA.innerHTML = createMatrixTableHtml("s2_a", size, state2.meta.A);
+      refs2.matrixB.innerHTML = createMatrixTableHtml("s2_b", size, state2.meta.B);
+    }
+
+    function readMatrix(prefix, size) {
+      const m = Array.from({ length: size }, () => new Array(size).fill(0));
+      for (let i = 0; i < size; i += 1) {
+        for (let j = 0; j < size; j += 1) {
+          const el = document.getElementById(`${prefix}_${i}_${j}`);
+          m[i][j] = Number(el ? el.value : 0);
+        }
+      }
+      return m;
+    }
+
+    function writeMatrix(prefix, matrix) {
+      for (let i = 0; i < matrix.length; i += 1) {
+        for (let j = 0; j < matrix.length; j += 1) {
+          const el = document.getElementById(`${prefix}_${i}_${j}`);
+          if (el) {
+            el.value = matrix[i][j];
+          }
+        }
+      }
+    }
+
+    function cloneMatrix(m) {
+      return m.map((r) => r.slice());
+    }
+
+    function addMatrix(a, b, counters = null) {
+      const n = a.length;
+      const out = Array.from({ length: n }, () => new Array(n).fill(0));
+      for (let i = 0; i < n; i += 1) {
+        for (let j = 0; j < n; j += 1) {
+          out[i][j] = a[i][j] + b[i][j];
+          if (counters) counters.additions += 1;
+        }
+      }
+      return out;
+    }
+
+    function subMatrix(a, b, counters = null) {
+      const n = a.length;
+      const out = Array.from({ length: n }, () => new Array(n).fill(0));
+      for (let i = 0; i < n; i += 1) {
+        for (let j = 0; j < n; j += 1) {
+          out[i][j] = a[i][j] - b[i][j];
+          if (counters) counters.additions += 1;
+        }
+      }
+      return out;
+    }
+
+    function mulNaive2(a, b, counters = null) {
+      const out = [[0, 0], [0, 0]];
+      for (let i = 0; i < 2; i += 1) {
+        for (let j = 0; j < 2; j += 1) {
+          out[i][j] = 0;
+          for (let k = 0; k < 2; k += 1) {
+            out[i][j] += a[i][k] * b[k][j];
+            if (counters) counters.multiplications += 1;
+            if (counters && k > 0) counters.additions += 1;
+          }
+        }
+      }
+      return out;
+    }
+
+    function multiplyNaiveNxN(a, b) {
+      const n = a.length;
+      const counters = { multiplications: 0, additions: 0 };
+      const out = Array.from({ length: n }, () => new Array(n).fill(0));
+      for (let i = 0; i < n; i += 1) {
+        for (let j = 0; j < n; j += 1) {
+          let sum = 0;
+          for (let k = 0; k < n; k += 1) {
+            sum += a[i][k] * b[k][j];
+            counters.multiplications += 1;
+            if (k > 0) {
+              counters.additions += 1;
+            }
+          }
+          out[i][j] = sum;
+        }
+      }
+      return { matrix: out, counters };
+    }
+
+    function matricesAlmostEqual(a, b, eps = 1e-9) {
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
+        return false;
+      }
+      for (let i = 0; i < a.length; i += 1) {
+        if (!Array.isArray(a[i]) || !Array.isArray(b[i]) || a[i].length !== b[i].length) {
+          return false;
+        }
+        for (let j = 0; j < a[i].length; j += 1) {
+          if (Math.abs((a[i][j] ?? 0) - (b[i][j] ?? 0)) > eps) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function estimateParallelStats(size, workers, levelMode) {
+      const w = Math.max(1, Math.min(7, Number(workers) || 1));
+      const levels = Math.max(1, Math.log2(size));
+      const topWaves = Math.ceil(7 / w);
+      const topSpeedup = 7 / topWaves;
+      if (levelMode === "recursive") {
+        const spanUnits = levels * topWaves;
+        const workUnits = (Math.pow(7, levels) - 1) / 6;
+        const speedup = workUnits / spanUnits;
+        return {
+          levels,
+          waves: topWaves,
+          workUnits,
+          spanUnits,
+          speedup,
+          efficiency: speedup / w
+        };
+      }
+      return {
+        levels,
+        waves: topWaves,
+        workUnits: 7,
+        spanUnits: topWaves,
+        speedup: topSpeedup,
+        efficiency: topSpeedup / w
+      };
+    }
+
+    function splitQuadrants(m) {
+      const n = m.length;
+      const h = n / 2;
+      const q = {
+        A11: Array.from({ length: h }, (_, i) => m[i].slice(0, h)),
+        A12: Array.from({ length: h }, (_, i) => m[i].slice(h, n)),
+        A21: Array.from({ length: h }, (_, i) => m[i + h].slice(0, h)),
+        A22: Array.from({ length: h }, (_, i) => m[i + h].slice(h, n))
+      };
+      return q;
+    }
+
+    function joinQuadrants(c11, c12, c21, c22) {
+      const h = c11.length;
+      const n = h * 2;
+      const out = Array.from({ length: n }, () => new Array(n).fill(0));
+      for (let i = 0; i < h; i += 1) {
+        for (let j = 0; j < h; j += 1) {
+          out[i][j] = c11[i][j];
+          out[i][j + h] = c12[i][j];
+          out[i + h][j] = c21[i][j];
+          out[i + h][j + h] = c22[i][j];
+        }
+      }
+      return out;
+    }
+
+    function valToMatrix(v) {
+      return Array.isArray(v) ? v : [[v]];
+    }
+
+    function matrixToInlineString(m) {
+      if (!Array.isArray(m)) {
+        return String(numberFmt(m));
+      }
+      if (m.length === 1 && m[0].length === 1) {
+        return numberFmt(m[0][0]);
+      }
+      return `[${m.map((r) => r.map(numberFmt).join(", ")).join(" ; ")}]`;
+    }
+
+    function toScalarIf1x1(m) {
+      if (Array.isArray(m) && m.length === 1 && m[0].length === 1) {
+        return m[0][0];
+      }
+      return m;
+    }
+
+    function strassenMultiplyRecursive(a, b, counters, depth = 0) {
+      counters.recursiveCalls += 1;
+      const n = a.length;
+      if (n === 1) {
+        const val = a[0][0] * b[0][0];
+        counters.multiplications += 1;
+        return { matrix: [[val]], trace: [`d${depth}: ${numberFmt(a[0][0])} * ${numberFmt(b[0][0])} = ${numberFmt(val)}`] };
+      }
+
+      const qa = splitQuadrants(a);
+      const qb = splitQuadrants(b);
+
+      const r1 = strassenMultiplyRecursive(addMatrix(qa.A11, qa.A22, counters), addMatrix(qb.A11, qb.A22, counters), counters, depth + 1);
+      const r2 = strassenMultiplyRecursive(addMatrix(qa.A21, qa.A22, counters), cloneMatrix(qb.A11), counters, depth + 1);
+      const r3 = strassenMultiplyRecursive(cloneMatrix(qa.A11), subMatrix(qb.A12, qb.A22, counters), counters, depth + 1);
+      const r4 = strassenMultiplyRecursive(cloneMatrix(qa.A22), subMatrix(qb.A21, qb.A11, counters), counters, depth + 1);
+      const r5 = strassenMultiplyRecursive(addMatrix(qa.A11, qa.A12, counters), cloneMatrix(qb.A22), counters, depth + 1);
+      const r6 = strassenMultiplyRecursive(subMatrix(qa.A21, qa.A11, counters), addMatrix(qb.A11, qb.A12, counters), counters, depth + 1);
+      const r7 = strassenMultiplyRecursive(subMatrix(qa.A12, qa.A22, counters), addMatrix(qb.A21, qb.A22, counters), counters, depth + 1);
+
+      const p1 = r1.matrix;
+      const p2 = r2.matrix;
+      const p3 = r3.matrix;
+      const p4 = r4.matrix;
+      const p5 = r5.matrix;
+      const p6 = r6.matrix;
+      const p7 = r7.matrix;
+
+      const c11 = addMatrix(subMatrix(addMatrix(p1, p4, counters), p5, counters), p7, counters);
+      const c12 = addMatrix(p3, p5, counters);
+      const c21 = addMatrix(p2, p4, counters);
+      const c22 = addMatrix(addMatrix(subMatrix(p1, p2, counters), p3, counters), p6, counters);
+
+      const trace = [
+        `d${depth}: recurse into P1..P7 (${n}x${n})`,
+        ...r1.trace,
+        ...r2.trace,
+        ...r3.trace,
+        ...r4.trace,
+        ...r5.trace,
+        ...r6.trace,
+        ...r7.trace,
+        `d${depth}: combine -> ${matrixToInlineString(joinQuadrants(c11, c12, c21, c22))}`
+      ];
+
+      return { matrix: joinQuadrants(c11, c12, c21, c22), trace };
+    }
+
+    function buildStrassenSteps(input) {
+      const counters = { multiplications: 0, additions: 0, recursiveCalls: 0 };
+      const steps = [];
+      const pVals = [null, null, null, null, null, null, null];
+      const cVals = [null, null, null, null];
+
+      const A = cloneMatrix(input.A);
+      const B = cloneMatrix(input.B);
+      const size = input.size;
+
+      function pushStep(payload) {
+        steps.push({
+          stepNum: steps.length + 1,
+          pseudoLine: payload.pseudoLine,
+          phase: payload.phase,
+          action: payload.action,
+          detail: payload.detail,
+          formula: payload.formula || "",
+          operands: payload.operands || null,
+          result: payload.result || null,
+          activeSubproduct: payload.activeSubproduct || null,
+          p: pVals.map((v) => (v === null ? null : (Array.isArray(v) ? cloneMatrix(v) : v))),
+          c: cVals.map((v) => (v === null ? null : (Array.isArray(v) ? cloneMatrix(v) : v))),
+          finalMatrix: payload.finalMatrix ? cloneMatrix(payload.finalMatrix) : null,
+          explanation: payload.explanation,
+          counters: { ...counters },
+          status: payload.status || "ready"
+        });
+      }
+
+      pushStep({
+        pseudoLine: 1,
+        phase: "start",
+        action: "Initialize",
+        detail: `Preparing Strassen steps for ${size}x${size} matrices.`,
+        explanation: `Input matrices A and B are loaded. Algorithm will partition both into four ${size / 2}x${size / 2} blocks.`
+      });
+
+      const qa = splitQuadrants(A);
+      const qb = splitQuadrants(B);
+      pushStep({
+        pseudoLine: 3,
+        phase: "partition",
+        action: "Partition",
+        detail: "A and B were partitioned into quadrants.",
+        explanation: `A -> (A11, A12, A21, A22), B -> (B11, B12, B21, B22). Each quadrant is ${size / 2}x${size / 2}.`
+      });
+
+      const formulas = [
+        { line: 5, label: "P1", formula: "(A11 + A22)(B11 + B22)", left: () => addMatrix(qa.A11, qa.A22, counters), right: () => addMatrix(qb.A11, qb.A22, counters) },
+        { line: 6, label: "P2", formula: "(A21 + A22)B11", left: () => addMatrix(qa.A21, qa.A22, counters), right: () => cloneMatrix(qb.A11) },
+        { line: 7, label: "P3", formula: "A11(B12 - B22)", left: () => cloneMatrix(qa.A11), right: () => subMatrix(qb.A12, qb.A22, counters) },
+        { line: 8, label: "P4", formula: "A22(B21 - B11)", left: () => cloneMatrix(qa.A22), right: () => subMatrix(qb.A21, qb.A11, counters) },
+        { line: 9, label: "P5", formula: "(A11 + A12)B22", left: () => addMatrix(qa.A11, qa.A12, counters), right: () => cloneMatrix(qb.A22) },
+        { line: 10, label: "P6", formula: "(A21 - A11)(B11 + B12)", left: () => subMatrix(qa.A21, qa.A11, counters), right: () => addMatrix(qb.A11, qb.A12, counters) },
+        { line: 11, label: "P7", formula: "(A12 - A22)(B21 + B22)", left: () => subMatrix(qa.A12, qa.A22, counters), right: () => addMatrix(qb.A21, qb.A22, counters) }
+      ];
+
+      formulas.forEach((f, idx) => {
+        const left = f.left();
+        const right = f.right();
+        const recursiveRun = strassenMultiplyRecursive(left, right, counters, 0);
+        const product = recursiveRun.matrix;
+        pVals[idx] = toScalarIf1x1(product);
+        const recursiveTraceText = recursiveRun.trace.length > 1
+          ? `<br/><em>Recursive trace:</em> ${recursiveRun.trace.slice(0, 10).join(" | ")}${recursiveRun.trace.length > 10 ? " | ..." : ""}`
+          : "";
+        pushStep({
+          pseudoLine: f.line,
+          phase: `compute_P${idx + 1}`,
+          action: `Compute ${f.label}`,
+          detail: `${f.label} = ${f.formula}`,
+          formula: f.formula,
+          operands: { left: toScalarIf1x1(left), right: toScalarIf1x1(right) },
+          result: pVals[idx],
+          activeSubproduct: idx + 1,
+          explanation: `${f.label} uses ${matrixToInlineString(toScalarIf1x1(left))} and ${matrixToInlineString(toScalarIf1x1(right))}. Result ${f.label} = ${matrixToInlineString(pVals[idx])}.${recursiveTraceText}`
+        });
+      });
+
+      const p1 = valToMatrix(pVals[0]);
+      const p2 = valToMatrix(pVals[1]);
+      const p3 = valToMatrix(pVals[2]);
+      const p4 = valToMatrix(pVals[3]);
+      const p5 = valToMatrix(pVals[4]);
+      const p6 = valToMatrix(pVals[5]);
+      const p7 = valToMatrix(pVals[6]);
+
+      const c11 = addMatrix(subMatrix(addMatrix(p1, p4, counters), p5, counters), p7, counters);
+      cVals[0] = toScalarIf1x1(c11);
+      pushStep({
+        pseudoLine: 12,
+        phase: "combine_C11",
+        action: "Combine C11",
+        detail: "C11 = P1 + P4 - P5 + P7",
+        explanation: `C11 computed as ${matrixToInlineString(cVals[0])}.`
+      });
+
+      const c12 = addMatrix(p3, p5, counters);
+      cVals[1] = toScalarIf1x1(c12);
+      pushStep({
+        pseudoLine: 13,
+        phase: "combine_C12",
+        action: "Combine C12",
+        detail: "C12 = P3 + P5",
+        explanation: `C12 computed as ${matrixToInlineString(cVals[1])}.`
+      });
+
+      const c21 = addMatrix(p2, p4, counters);
+      cVals[2] = toScalarIf1x1(c21);
+      pushStep({
+        pseudoLine: 14,
+        phase: "combine_C21",
+        action: "Combine C21",
+        detail: "C21 = P2 + P4",
+        explanation: `C21 computed as ${matrixToInlineString(cVals[2])}.`
+      });
+
+      const c22 = addMatrix(addMatrix(subMatrix(p1, p2, counters), p3, counters), p6, counters);
+      cVals[3] = toScalarIf1x1(c22);
+      pushStep({
+        pseudoLine: 15,
+        phase: "combine_C22",
+        action: "Combine C22",
+        detail: "C22 = P1 - P2 + P3 + P6",
+        explanation: `C22 computed as ${matrixToInlineString(cVals[3])}.`
+      });
+
+      let finalMatrix;
+      if (size === 2) {
+        finalMatrix = [
+          [Number(cVals[0]), Number(cVals[1])],
+          [Number(cVals[2]), Number(cVals[3])]
+        ];
+      } else {
+        finalMatrix = joinQuadrants(valToMatrix(cVals[0]), valToMatrix(cVals[1]), valToMatrix(cVals[2]), valToMatrix(cVals[3]));
+      }
+
+      pushStep({
+        pseudoLine: 16,
+        phase: "done",
+        action: "Return Result",
+        detail: "Final result matrix C assembled.",
+        finalMatrix,
+        explanation: `Strassen pipeline finished. Final C = ${matrixToInlineString(finalMatrix)}.`,
+        status: "done"
+      });
+
+      const naiveRun = multiplyNaiveNxN(A, B);
+      const finalCounters = { ...counters };
+      const multReduction = naiveRun.counters.multiplications > 0
+        ? ((naiveRun.counters.multiplications - finalCounters.multiplications) / naiveRun.counters.multiplications) * 100
+        : 0;
+      const matchesNaive = matricesAlmostEqual(finalMatrix, naiveRun.matrix);
+      const finalStep = steps[steps.length - 1];
+      finalStep.explanation = `Strassen pipeline finished. Final C = ${matrixToInlineString(finalMatrix)}. `
+        + `Naive baseline gives ${matrixToInlineString(naiveRun.matrix)} (${matchesNaive ? "match" : "mismatch"}). `
+        + `Multiplications: naive ${naiveRun.counters.multiplications}, Strassen ${finalCounters.multiplications}, `
+        + `reduction ${numberFmt(multReduction)}%.`;
+
+      return {
+        steps,
+        meta: {
+          size,
+          A,
+          B,
+          formulas: formulas.map((f) => f.formula),
+          comparison: {
+            naive: naiveRun.counters,
+            strassen: finalCounters,
+            multReduction,
+            resultMatch: matchesNaive,
+            naiveResult: naiveRun.matrix,
+            strassenResult: finalMatrix
+          }
+        }
+      };
+    }
+
+    function renderProblemContext2() {
+      const size = state2.meta.size;
+      const domainProblem = size === 2
+        ? "Small convolution kernel check in image processing (2x2 operator composition)."
+        : "Batched transformation composition in graphics/ML pipelines (4x4 block multiply prototype).";
+      refs2.problemBox.innerHTML = `
+        <div class='insight-title'>Computational Problem Context</div>
+        <div><strong>Problem:</strong> Multiply two dense ${size}x${size} matrices that represent chained linear transforms.</div>
+        <div style='margin-top: 6px;'><strong>Concrete scenario:</strong> ${domainProblem}</div>
+        <div style='margin-top: 6px;'><strong>Why Strassen:</strong> Reduce block multiplications from 8 to 7 per recursive split, which lowers asymptotic multiplication cost on larger instances.</div>
+      `;
+    }
+
+    function renderComplexityDepth2() {
+      const size = state2.meta.size;
+      const levels = Math.max(1, Math.log2(size));
+      const workNaive = `${size}^3 = ${Math.pow(size, 3)}`;
+      const workStrassen = `${size}^log2(7) = ${numberFmt(Math.pow(size, Math.log2(7)))}`;
+      refs2.depthBox.innerHTML = `
+        <div class='insight-title'>Complexity and Depth Reasoning</div>
+        <div><strong>Recurrence:</strong> T(n) = 7T(n/2) + O(n^2), versus naive 8T(n/2) + O(n^2).</div>
+        <div style='margin-top: 6px;'><strong>Master theorem:</strong> T(n) = O(n^log2(7)) ≈ O(n^2.807).</div>
+        <div style='margin-top: 6px;'><strong>For current n=${size}:</strong> naive work estimate ${workNaive}, Strassen growth proxy ${workStrassen}.</div>
+        <div style='margin-top: 6px;'><strong>Depth:</strong> recursion depth = log2(n) = ${levels}. Practical implementations switch to classical multiply below a cutoff.</div>
+      `;
+    }
+
+    function renderComparison2() {
+      const cmp = state2.meta.comparison;
+      if (!cmp) {
+        refs2.cmpNaiveMul.textContent = "-";
+        refs2.cmpStrassenMul.textContent = "-";
+        refs2.cmpNaiveAdd.textContent = "-";
+        refs2.cmpStrassenAdd.textContent = "-";
+        refs2.cmpMulReduction.textContent = "-";
+        refs2.cmpParallelSpeedup.textContent = "-";
+        refs2.compareNote.textContent = "Build steps to compare operation counts for this exact matrix input.";
+        return;
+      }
+
+      refs2.cmpNaiveMul.textContent = numberFmt(cmp.naive.multiplications);
+      refs2.cmpStrassenMul.textContent = numberFmt(cmp.strassen.multiplications);
+      refs2.cmpNaiveAdd.textContent = numberFmt(cmp.naive.additions);
+      refs2.cmpStrassenAdd.textContent = numberFmt(cmp.strassen.additions);
+      refs2.cmpMulReduction.textContent = `${numberFmt(cmp.multReduction)}%`;
+      refs2.cmpMulReduction.className = `comparison-value ${cmp.multReduction > 0 ? "good" : "warn"}`;
+
+      const ok = cmp.resultMatch ? "Result match with naive baseline confirmed." : "Warning: mismatch against naive baseline.";
+      refs2.compareNote.textContent = `${ok} This comparison uses your exact current matrix input.`;
+    }
+
+    function renderParallelAnalysis2() {
+      const workers = Number(refs2.workerCount.value);
+      const mode = refs2.parallelLevel.value;
+      const stats = estimateParallelStats(state2.meta.size, workers, mode);
+      refs2.cmpParallelSpeedup.textContent = `${numberFmt(stats.speedup)}x`;
+      refs2.cmpParallelSpeedup.className = `comparison-value ${stats.speedup > 1 ? "good" : "warn"}`;
+
+      const modeLabel = mode === "recursive" ? "recursive work/span estimate" : "top-level P1..P7 schedule";
+      refs2.parallelBox.innerHTML = `
+        <div class='insight-title'>Parallel Work Distribution</div>
+        <div><strong>Mode:</strong> ${modeLabel}</div>
+        <div style='margin-top: 6px;'><strong>Workers:</strong> ${workers}, <strong>waves per level:</strong> ceil(7/${workers}) = ${stats.waves}</div>
+        <div style='margin-top: 6px;'><strong>Work units:</strong> ${numberFmt(stats.workUnits)}, <strong>span units:</strong> ${numberFmt(stats.spanUnits)}</div>
+        <div style='margin-top: 6px;'><strong>Estimated speedup:</strong> ${numberFmt(stats.speedup)}x, <strong>efficiency:</strong> ${numberFmt(stats.efficiency * 100)}%</div>
+      `;
+    }
+
+    function invalidateComparison2() {
+      state2.meta.comparison = null;
+      renderComparison2();
+      renderProblemContext2();
+      renderComplexityDepth2();
+      renderParallelAnalysis2();
+    }
+
+    function updateStatusBadge2() {
+      const colors = {
+        idle: ["Idle", "var(--text-secondary)", "rgba(139,148,158,0.10)"],
+        ready: ["Ready", "var(--accent-blue)", "rgba(88,166,255,0.10)"],
+        playing: ["Playing", "var(--accent-green)", "rgba(63,185,80,0.10)"],
+        paused: ["Paused", "var(--accent-yellow)", "rgba(210,153,34,0.12)"],
+        done: ["Done", "var(--accent-purple)", "rgba(188,140,255,0.12)"]
+      };
+      const [text, color, bg] = colors[state2.status] || colors.idle;
+      refs2.statusBadge.textContent = text;
+      refs2.statusBadge.style.color = color;
+      refs2.statusBadge.style.background = bg;
+      refs2.statusBadge.style.borderColor = color;
+    }
+
+    function setInputDisabled2(disabled) {
+      [
+        refs2.size,
+        refs2.randomizeBtn,
+        refs2.applyIdentityBtn,
+        refs2.preset1,
+        refs2.preset2,
+        refs2.preset3
+      ].forEach((el) => {
+        el.disabled = disabled;
+      });
+      refs2.matrixA.querySelectorAll("input").forEach((el) => { el.disabled = disabled; });
+      refs2.matrixB.querySelectorAll("input").forEach((el) => { el.disabled = disabled; });
+    }
+
+    function updateControls2() {
+      const hasSteps = state2.totalSteps > 0;
+      refs2.stepBtn.disabled = !(state2.status === "ready" || state2.status === "paused");
+      refs2.playBtn.disabled = !(state2.status === "ready" || state2.status === "paused");
+      refs2.pauseBtn.disabled = state2.status !== "playing";
+      refs2.resetBtn.disabled = !hasSteps || state2.status === "idle";
+      refs2.stepCurrent.textContent = hasSteps ? state2.currentStep + 1 : 0;
+      refs2.stepTotal.textContent = state2.totalSteps;
+      setInputDisabled2(state2.status === "playing");
+      updateStatusBadge2();
+    }
+
+    function renderStats2(step) {
+      const counters = step ? step.counters : { multiplications: 0, additions: 0, recursiveCalls: 0 };
+      refs2.cntMultiplications.textContent = counters.multiplications;
+      refs2.cntAdditions.textContent = counters.additions;
+      refs2.cntRecCalls.textContent = counters.recursiveCalls;
+    }
+
+    function renderPseudocode2(activeLine) {
+      refs2.pseudocodePanel.querySelectorAll(".pseudo-line").forEach((line) => {
+        const thisLine = Number(line.getAttribute("data-line"));
+        if (thisLine === activeLine) {
+          line.classList.add("active-line");
+          keepLineVisibleInPanel(refs2.pseudocodePanel, line);
+        } else {
+          line.classList.remove("active-line");
+        }
+      });
+    }
+
+    function renderExplanation2(step) {
+      if (!step) {
+        refs2.explanationTitle.textContent = "Step 0 - Idle";
+        refs2.explanationBody.textContent = "Provide matrix values and click Build Steps.";
+        return;
+      }
+      refs2.explanationTitle.textContent = `Step ${state2.currentStep + 1} - ${step.action}`;
+      refs2.explanationBody.innerHTML = `${step.explanation || ""}`;
+    }
+
+    function pushHistory2(step) {
+      state2.history.push({ idx: state2.currentStep, action: step.action || "Step", detail: step.detail || "" });
+      if (state2.history.length > MAX_HISTORY) {
+        state2.history.shift();
+      }
+    }
+
+    function renderHistory2() {
+      refs2.historyBody.innerHTML = state2.history.map((h) => {
+        const cls = h.idx === state2.currentStep ? "history-active" : "";
+        return `<tr class='${cls}' data-jump='${h.idx}'><td>${h.idx + 1}</td><td>${escapeHtml(h.action)}</td><td>${escapeHtml(h.detail)}</td></tr>`;
+      }).join("");
+      refs2.historyBody.querySelectorAll("tr").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          jumpToStep2(Number(tr.getAttribute("data-jump")));
+        });
+      });
+    }
+
+    function renderLegend2() {
+      const items = [
+        { color: "#58a6ff", label: "A11 / B11 quadrant" },
+        { color: "#3fb950", label: "A12 / B12 quadrant" },
+        { color: "#ffa657", label: "A21 / B21 quadrant" },
+        { color: "#bc8cff", label: "A22 / B22 quadrant" },
+        { color: pColors2[0], label: "P1" },
+        { color: pColors2[1], label: "P2" },
+        { color: pColors2[2], label: "P3" },
+        { color: pColors2[3], label: "P4" },
+        { color: pColors2[4], label: "P5" },
+        { color: pColors2[5], label: "P6" },
+        { color: pColors2[6], label: "P7" },
+        { color: "#d29922", label: "Active Pi computation" },
+        { color: "#39d353", label: "Completed result block" }
+      ];
+      refs2.legend.innerHTML = items.map((it) => {
+        return `<div class='legend-item'><span class='legend-dot' style='background:${it.color}'></span><span>${it.label}</span></div>`;
+      }).join("");
+    }
+
+    function drawMatrixBlockSvg(x, y, w, h, title, matrix, colors) {
+      const n = matrix.length;
+      const cw = w / n;
+      const ch = h / n;
+      let out = `<rect x='${x}' y='${y}' width='${w}' height='${h}' fill='rgba(13,17,23,0.45)' stroke='var(--border)' rx='8'/>`;
+      out += `<text x='${x + 8}' y='${y - 8}' fill='var(--text-primary)' font-size='13' font-weight='700'>${title}</text>`;
+      for (let i = 0; i < n; i += 1) {
+        for (let j = 0; j < n; j += 1) {
+          const c = colors ? colors[i < n / 2 ? (j < n / 2 ? 0 : 1) : (j < n / 2 ? 2 : 3)] : "rgba(88,166,255,0.08)";
+          out += `<rect x='${x + j * cw}' y='${y + i * ch}' width='${cw}' height='${ch}' fill='${c}' stroke='var(--border)'/>`;
+          out += `<text x='${x + j * cw + cw / 2}' y='${y + i * ch + ch / 2 + 4}' text-anchor='middle' fill='var(--text-primary)' font-size='12'>${numberFmt(matrix[i][j])}</text>`;
+        }
+      }
+      return out;
+    }
+
+    function drawPiBoxes(step) {
+      const baseX = 20;
+      const baseY = 352;
+      const bw = 145;
+      const bh = 42;
+      const gapX = 8;
+      let out = "";
+      out += "<text x='20' y='342' fill='var(--text-secondary)' font-size='12'>Strassen subproducts (P1..P7)</text>";
+      for (let i = 0; i < 7; i += 1) {
+        const x = baseX + i * (bw + gapX);
+        const y = baseY;
+        const pColor = pColors2[i];
+        const active = step && step.activeSubproduct === i + 1;
+        const done = step && step.p[i] !== null;
+        const fill = active ? `${pColor}66` : (done ? `${pColor}33` : `${pColor}18`);
+        const stroke = active ? `${pColor}` : (done ? `${pColor}` : "var(--border)");
+        const rawText = step && step.p[i] !== null ? matrixToInlineString(step.p[i]) : "pending";
+        const shortText = rawText.length > 18 ? `${rawText.slice(0, 15)}...` : rawText;
+        out += `<rect x='${x}' y='${y}' width='${bw}' height='${bh}' rx='8' fill='${fill}' stroke='${stroke}'/>`;
+        out += `<text x='${x + 8}' y='${y + 16}' fill='${pColor}' font-size='12' font-weight='700'>P${i + 1}</text>`;
+        out += `<text x='${x + 8}' y='${y + 32}' fill='var(--text-secondary)' font-size='10'>${shortText}</text>`;
+      }
+      return out;
+    }
+
+    function drawResultQuadrants(step, options = {}) {
+      const labels = ["C11", "C12", "C21", "C22"];
+      const colors = ["#58a6ff", "#3fb950", "#ffa657", "#bc8cff"];
+      let out = "";
+      const x = options.x ?? 670;
+      const y = options.y ?? 70;
+      const w = options.w ?? 400;
+      const h = options.h ?? 260;
+      out += `<rect x='${x}' y='${y}' width='${w}' height='${h}' rx='8' fill='rgba(13,17,23,0.45)' stroke='var(--border)'/>`;
+      out += `<text x='${x + 8}' y='${y - 8}' fill='var(--text-primary)' font-size='13' font-weight='700'>Result Blocks</text>`;
+      const qw = w / 2;
+      const qh = h / 2;
+      for (let i = 0; i < 4; i += 1) {
+        const qx = x + (i % 2) * qw;
+        const qy = y + (i >= 2 ? qh : 0);
+        const done = step && step.c[i] !== null;
+        out += `<rect x='${qx}' y='${qy}' width='${qw}' height='${qh}' fill='${done ? "rgba(57,211,83,0.15)" : "rgba(88,166,255,0.05)"}' stroke='${colors[i]}'/>`;
+        out += `<text x='${qx + 8}' y='${qy + 16}' fill='${colors[i]}' font-size='12' font-weight='700'>${labels[i]}</text>`;
+        out += `<text x='${qx + 8}' y='${qy + 36}' fill='var(--text-secondary)' font-size='11'>${done ? matrixToInlineString(step.c[i]) : "not combined"}</text>`;
+      }
+      return out;
+    }
+
+    function renderMainSvg2(step) {
+      const qColors = ["rgba(88,166,255,0.22)", "rgba(63,185,80,0.2)", "rgba(255,166,87,0.2)", "rgba(188,140,255,0.22)"];
+      const A = state2.meta.A;
+      const B = state2.meta.B;
+      let out = "";
+      out += drawMatrixBlockSvg(20, 70, 250, 250, "Matrix A", A, qColors);
+      out += "<text x='284' y='210' fill='var(--text-secondary)' font-size='24'>x</text>";
+      out += drawMatrixBlockSvg(310, 70, 250, 250, "Matrix B", B, qColors);
+      out += "<text x='584' y='210' fill='var(--text-secondary)' font-size='24'>-&gt;</text>";
+      out += drawResultQuadrants(step, { x: 670, y: 70, w: 400, h: 250 });
+      out += drawPiBoxes(step);
+      refs2.mainSvg.innerHTML = out;
+    }
+    function renderTree2(step) {
+      const size = state2.meta.size;
+      if (size === 2) {
+        refs2.treeSvg.innerHTML = `
+          <rect x='16' y='16' width='1068' height='198' fill='rgba(13,17,23,0.35)' stroke='var(--border)' rx='8'/>
+          <circle cx='550' cy='92' r='34' fill='rgba(88,166,255,0.18)' stroke='var(--accent-blue)'/>
+          <text x='550' y='97' text-anchor='middle' fill='var(--text-primary)' font-size='13'>Multiply 2x2</text>
+          <text x='550' y='154' text-anchor='middle' fill='var(--text-secondary)' font-size='12'>Base-level trace: P1..P7 become scalar products.</text>
+        `;
+        return;
+      }
+      const active = step && step.activeSubproduct ? step.activeSubproduct : 0;
+      let out = `<rect x='16' y='16' width='1068' height='198' fill='rgba(13,17,23,0.35)' stroke='var(--border)' rx='8'/>`;
+      out += `<circle cx='550' cy='48' r='28' fill='rgba(88,166,255,0.2)' stroke='var(--accent-blue)'/><text x='550' y='53' text-anchor='middle' fill='var(--text-primary)' font-size='12'>4x4</text>`;
+      for (let i = 1; i <= 7; i += 1) {
+        const x = 100 + (i - 1) * 150;
+        out += `<line x1='550' y1='76' x2='${x}' y2='144' stroke='var(--border)'/>`;
+        out += `<circle cx='${x}' cy='154' r='20' fill='${active === i ? "rgba(210,153,34,0.32)" : "rgba(88,166,255,0.12)"}' stroke='${active === i ? "var(--accent-yellow)" : "var(--accent-blue)"}'/>`;
+        out += `<text x='${x}' y='159' text-anchor='middle' fill='var(--text-primary)' font-size='12'>P${i}</text>`;
+      }
+      out += `<text x='550' y='206' text-anchor='middle' fill='var(--text-secondary)' font-size='12'>Each child is an independent 2x2 multiplication task.</text>`;
+      refs2.treeSvg.innerHTML = out;
+    }
+
+    function renderChart2() {
+      const w = 1100;
+      const h = 240;
+      const pad = 56;
+      const maxN = 512;
+      const nVals = [2, 4, 8, 16, 32, 64, 128, 256, 512];
+      const naive = nVals.map((n) => n ** 3);
+      const strassen = nVals.map((n) => n ** (Math.log2(7)));
+      const yMax = Math.max(...naive);
+      const xScale = (n) => pad + ((Math.log2(n) - 1) / (Math.log2(maxN) - 1)) * (w - 2 * pad);
+      const yScale = (v) => h - pad - ((Math.log(v + 1)) / Math.log(yMax + 1)) * (h - 2 * pad);
+      const naivePath = nVals.map((n, i) => `${i === 0 ? "M" : "L"}${xScale(n)} ${yScale(naive[i])}`).join(" ");
+      const strassenPath = nVals.map((n, i) => `${i === 0 ? "M" : "L"}${xScale(n)} ${yScale(strassen[i])}`).join(" ");
+      const crossN = 32;
+      const crossX = xScale(crossN);
+
+      refs2.chartSvg.innerHTML = `
+        <rect x='1' y='1' width='1098' height='238' fill='rgba(13,17,23,0.35)' stroke='var(--border)' rx='8'/>
+        <line x1='${pad}' y1='${h - pad}' x2='${w - pad}' y2='${h - pad}' stroke='var(--text-secondary)'/>
+        <line x1='${pad}' y1='${h - pad}' x2='${pad}' y2='${pad}' stroke='var(--text-secondary)'/>
+        <path d='${naivePath}' fill='none' stroke='var(--accent-red)' stroke-width='2.5'/>
+        <path d='${strassenPath}' fill='none' stroke='var(--accent-blue)' stroke-width='2.5'/>
+        <line x1='${crossX}' y1='${pad}' x2='${crossX}' y2='${h - pad}' stroke='var(--accent-yellow)' stroke-dasharray='6 5'/>
+        <text x='${pad + 8}' y='${pad + 14}' fill='var(--accent-red)' font-size='12'>Naive recurrence: T(n)=8T(n/2)+O(n^2)</text>
+        <text x='${pad + 8}' y='${pad + 30}' fill='var(--accent-blue)' font-size='12'>Strassen recurrence: T(n)=7T(n/2)+O(n^2)</text>
+        <text x='${crossX + 8}' y='${pad + 14}' fill='var(--accent-yellow)' font-size='12'>Approx crossover near n=${crossN}</text>
+        <text x='${w / 2}' y='${h - 14}' text-anchor='middle' fill='var(--text-secondary)' font-size='12'>Matrix size n (log scale)</text>
+        <text x='20' y='${h / 2}' transform='rotate(-90 20 ${h / 2})' text-anchor='middle' fill='var(--text-secondary)' font-size='12'>Operations (log scale)</text>
+        <text x='${w - 260}' y='${pad + 16}' fill='var(--accent-red)' font-size='12'>Naive O(n^3)</text>
+        <text x='${w - 260}' y='${pad + 34}' fill='var(--accent-blue)' font-size='12'>Strassen O(n^2.807)</text>
+      `;
+    }
+
+    function renderStep2(index, shouldTrackHistory = true) {
+      if (index < 0 || index >= state2.totalSteps) {
+        return;
+      }
+      state2.currentStep = index;
+      const step = state2.steps[index];
+      renderStats2(step);
+      renderPseudocode2(step.pseudoLine);
+      renderExplanation2(step);
+      renderMainSvg2(step);
+      renderTree2(step);
+      renderChart2();
+      renderProblemContext2();
+      renderComplexityDepth2();
+      renderComparison2();
+      renderParallelAnalysis2();
+      renderLegend2();
+      refs2.vizCaption.textContent = step.detail || "";
+      if (shouldTrackHistory) {
+        pushHistory2(step);
+      }
+      renderHistory2();
+      updateControls2();
+    }
+
+    function stopTimer2() {
+      if (state2.timer) {
+        clearInterval(state2.timer);
+        state2.timer = null;
+      }
+    }
+
+    function startPlaybackTimer2() {
+      const interval = Math.max(150, Math.min(2000, 1000 / state2.speed));
+      stopTimer2();
+      state2.timer = setInterval(() => {
+        if (state2.currentStep >= state2.totalSteps - 1) {
+          stopTimer2();
+          state2.status = "done";
+          updateControls2();
+          return;
+        }
+        renderStep2(state2.currentStep + 1);
+      }, interval);
+    }
+
+    function play2() {
+      if (!(state2.status === "ready" || state2.status === "paused")) {
+        return;
+      }
+      state2.status = "playing";
+      updateControls2();
+      startPlaybackTimer2();
+    }
+
+    function stepForward2() {
+      if (!(state2.status === "ready" || state2.status === "paused")) {
+        return;
+      }
+      if (state2.currentStep >= state2.totalSteps - 1) {
+        state2.status = "done";
+        updateControls2();
+        return;
+      }
+      renderStep2(state2.currentStep + 1);
+      if (state2.currentStep === state2.totalSteps - 1) {
+        state2.status = "done";
+        updateControls2();
+      }
+    }
+
+    function pause2() {
+      if (state2.status !== "playing") {
+        return;
+      }
+      stopTimer2();
+      state2.status = "paused";
+      updateControls2();
+    }
+
+    function reset2() {
+      if (state2.status === "idle" || !state2.steps.length) {
+        return;
+      }
+      stopTimer2();
+      state2.status = "ready";
+      state2.history = [];
+      renderStep2(0, false);
+      renderHistory2();
+      updateControls2();
+    }
+
+    function jumpToStep2(index) {
+      if (index < 0 || index >= state2.totalSteps) {
+        return;
+      }
+      if (state2.status === "playing") {
+        pause2();
+      }
+      state2.status = index === state2.totalSteps - 1 ? "done" : "paused";
+      renderStep2(index, false);
+      renderHistory2();
+      updateControls2();
+    }
+
+    function collectInput2() {
+      const size = Number(refs2.size.value);
+      return {
+        size,
+        A: readMatrix("s2_a", size),
+        B: readMatrix("s2_b", size)
+      };
+    }
+
+    function validateInput2(input) {
+      const issues = [];
+      if (![2, 4].includes(input.size)) {
+        issues.push("Matrix size must be 2x2 or 4x4.");
+      }
+      const allVals = [...input.A.flat(), ...input.B.flat()];
+      if (!allVals.every((v) => Number.isFinite(v))) {
+        issues.push("All matrix entries must be valid numbers.");
+      }
+      return issues;
+    }
+
+    function buildSteps2() {
+      try {
+        stopTimer2();
+        showError2([]);
+        const input = collectInput2();
+        const issues = validateInput2(input);
+        if (issues.length) {
+          showError2(issues);
+          return;
+        }
+        const built = buildStrassenSteps(input);
+        if (!built || !Array.isArray(built.steps) || built.steps.length === 0) {
+          showError2(["Build failed: no steps were produced."]);
+          return;
+        }
+        state2.steps = built.steps;
+        state2.totalSteps = built.steps.length;
+        state2.currentStep = 0;
+        state2.speed = SPEED_MAP[Number(refs2.speedSlider.value)];
+        state2.meta = built.meta;
+        state2.history = [];
+        state2.status = "ready";
+        renderStep2(0, true);
+        updateControls2();
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        showError2([`Build failed with runtime error: ${msg}`]);
+      }
+    }
+
+    function applyPreset2(index) {
+      if (state2.status === "playing") {
+        return;
+      }
+      if (index === 1) {
+        refs2.size.value = "2";
+        state2.meta.A = [[1, 2], [3, 4]];
+        state2.meta.B = [[5, 6], [7, 8]];
+      }
+      if (index === 2) {
+        refs2.size.value = "4";
+        state2.meta.A = [[2, 1, 3, 0], [1, 4, 2, 2], [0, 1, 3, 1], [2, 2, 1, 5]];
+        state2.meta.B = [[1, 2, 1, 3], [0, 1, 4, 2], [2, 0, 1, 1], [1, 3, 2, 0]];
+      }
+      if (index === 3) {
+        refs2.size.value = "4";
+        state2.meta.A = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]];
+        state2.meta.B = [[4, 2, 7, 1], [3, 5, 0, 2], [6, 1, 8, 4], [9, 2, 3, 5]];
+      }
+      renderMatrixInputs2();
+      showError2([]);
+      invalidateComparison2();
+    }
+
+    function randomizeMatrices2() {
+      const size = Number(refs2.size.value);
+      const A = Array.from({ length: size }, () => Array.from({ length: size }, () => Math.floor(Math.random() * 9) - 2));
+      const B = Array.from({ length: size }, () => Array.from({ length: size }, () => Math.floor(Math.random() * 9) - 2));
+      writeMatrix("s2_a", A);
+      writeMatrix("s2_b", B);
+      invalidateComparison2();
+    }
+
+    function applyIdentity2() {
+      const size = Number(refs2.size.value);
+      const I = Array.from({ length: size }, (_, i) => Array.from({ length: size }, (_, j) => (i === j ? 1 : 0)));
+      writeMatrix("s2_a", I);
+      invalidateComparison2();
+    }
+
+    function bindEvents2() {
+      refs2.size.addEventListener("change", () => {
+        state2.meta.size = Number(refs2.size.value);
+        if (state2.meta.size === 2) {
+          state2.meta.A = [[1, 2], [3, 4]];
+          state2.meta.B = [[5, 6], [7, 8]];
+        } else {
+          state2.meta.A = [[2, 1, 3, 0], [1, 4, 2, 2], [0, 1, 3, 1], [2, 2, 1, 5]];
+          state2.meta.B = [[1, 2, 1, 3], [0, 1, 4, 2], [2, 0, 1, 1], [1, 3, 2, 0]];
+        }
+        renderMatrixInputs2();
+        invalidateComparison2();
+      });
+
+      refs2.speedSlider.addEventListener("input", () => {
+        const speed = SPEED_MAP[Number(refs2.speedSlider.value)];
+        state2.speed = speed;
+        refs2.speedLabel.textContent = `${speed}x`;
+        if (state2.status === "playing") {
+          startPlaybackTimer2();
+        }
+      });
+
+      refs2.buildBtn.addEventListener("click", buildSteps2);
+      refs2.stepBtn.addEventListener("click", stepForward2);
+      refs2.playBtn.addEventListener("click", play2);
+      refs2.pauseBtn.addEventListener("click", pause2);
+      refs2.resetBtn.addEventListener("click", reset2);
+      refs2.preset1.addEventListener("click", () => applyPreset2(1));
+      refs2.preset2.addEventListener("click", () => applyPreset2(2));
+      refs2.preset3.addEventListener("click", () => applyPreset2(3));
+      refs2.randomizeBtn.addEventListener("click", randomizeMatrices2);
+      refs2.applyIdentityBtn.addEventListener("click", applyIdentity2);
+      refs2.workerCount.addEventListener("change", renderParallelAnalysis2);
+      refs2.parallelLevel.addEventListener("change", renderParallelAnalysis2);
+    }
+
+    function initialRender2() {
+      initPseudocode2();
+      refs2.speedLabel.textContent = `${SPEED_MAP[Number(refs2.speedSlider.value)]}x`;
+      renderMatrixInputs2();
+      renderLegend2();
+      renderStats2(null);
+      renderPseudocode2(-1);
+      renderExplanation2(null);
+      renderTree2(null);
+      renderChart2();
+      renderProblemContext2();
+      renderComplexityDepth2();
+      renderComparison2();
+      renderParallelAnalysis2();
+      refs2.mainSvg.innerHTML = "<text x='550' y='230' text-anchor='middle' fill='var(--text-secondary)' font-size='14'>Build steps to start Strassen visualization.</text>";
+      renderHistory2();
+      updateControls2();
+      window.__s2BuildSteps = buildSteps2;
+    }
+
+    bindEvents2();
+    initialRender2();
+
+    // Cross-algorithm keyboard shortcuts: 1-4 jump to a lesson.
+    document.addEventListener("keydown", function (e) {
+      if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var map = { "1": "strassen.html", "2": "part2_extended_euclidean.html", "3": "part3_closest_pair.html", "4": "part4_metric_tsp.html" };
+      if (map[e.key]) { window.location.href = map[e.key]; }
+    });
+
+    // Floating pseudocode tooltip: follows the cursor instead of overflowing the panel.
+    (function () {
+      var panel = document.querySelector(".pseudocode-panel");
+      if (!panel) return;
+      // Hide the in-flow tooltip spans (we reuse their text as the data source).
+      panel.querySelectorAll(".tooltip").forEach(function (el) { el.style.display = "none"; });
+
+      var floater = document.getElementById("__pseudoTip");
+      if (!floater) {
+        floater = document.createElement("div");
+        floater.id = "__pseudoTip";
+        floater.style.cssText = "position: fixed; pointer-events: none; background: var(--bg-tertiary); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 12px; color: var(--text-primary); z-index: 9999; max-width: 360px; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.5); opacity: 0; transition: opacity 120ms ease; transform: translate(-50%, calc(-100% - 12px)); white-space: normal;";
+        document.body.appendChild(floater);
+      }
+
+      panel.addEventListener("mousemove", function (ev) {
+        var line = ev.target.closest && ev.target.closest(".pseudo-line");
+        if (!line) { floater.style.opacity = "0"; return; }
+        var tipEl = line.querySelector(".tooltip");
+        var text = tipEl ? tipEl.textContent.trim() : "";
+        if (!text) { floater.style.opacity = "0"; return; }
+        floater.textContent = text;
+        var x = ev.clientX;
+        var y = ev.clientY - 6;
+        var margin = 8;
+        var w = floater.offsetWidth || 280;
+        if (x - w / 2 < margin) x = w / 2 + margin;
+        if (x + w / 2 > window.innerWidth - margin) x = window.innerWidth - margin - w / 2;
+        floater.style.left = x + "px";
+        floater.style.top = y + "px";
+        floater.style.opacity = "1";
+      });
+
+      panel.addEventListener("mouseleave", function () { floater.style.opacity = "0"; });
+    })();
+  </script>
+</body>
+</html>

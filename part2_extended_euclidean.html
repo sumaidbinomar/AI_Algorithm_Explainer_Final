@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BSD 404 Algorithms II - Interactive teaching tool for Part 2: Extended Euclidean Algorithm and Modular Inverse" />
+  <title>BSD 404 - Part 2: Extended Euclidean &amp; Modular Inverse</title>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --border: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --accent-blue: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-red: #f85149;
+      --accent-yellow: #d29922;
+      --accent-purple: #bc8cff;
+      --accent-orange: #ffa657;
+      --accent-teal: #39d353;
+      --highlight-line: #1f2937;
+      --shadow: rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 14px;
+      background: linear-gradient(140deg, #0d1117 0%, #111a25 45%, #0d1117 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    #app-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(22, 27, 34, 0.9);
+      backdrop-filter: blur(6px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .subhead {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .part-chip {
+      border: 1px solid rgba(88, 166, 255, 0.5);
+      color: var(--accent-blue);
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: rgba(88, 166, 255, 0.1);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .header-student {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      white-space: nowrap;
+      align-self: center;
+      text-align: right;
+      padding-top: 2px;
+    }
+
+    .header-tabs {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 20px 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      width: auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: linear-gradient(180deg, #253247, #1d2738);
+      border: 1px solid #3a4a65;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .tab-btn.active {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.18);
+      background: linear-gradient(180deg, #2e4e79, #244061);
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .layout {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      max-width: 1600px;
+      margin: 12px auto 16px;
+      padding: 0 16px;
+      align-items: flex-start;
+    }
+
+    .left-panel {
+      width: 400px;
+      min-width: 360px;
+      flex-shrink: 0;
+      border-right: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: transparent;
+    }
+
+    .right-panel {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto auto;
+      gap: 12px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(22, 27, 34, 0.85);
+      box-shadow: 0 10px 24px var(--shadow);
+      transition: opacity 150ms ease;
+    }
+
+    .panel-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .panel-body {
+      padding: 12px;
+    }
+
+    .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    input,
+    select,
+    button,
+    textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+      font: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+    }
+
+    button {
+      cursor: pointer;
+      background: linear-gradient(180deg, #253247, #1d2738);
+      border-color: #3a4a65;
+      font-weight: 600;
+    }
+
+    button:hover {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.15);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      border-radius: 999px;
+      font-size: 12px;
+      padding: 7px 10px;
+      background: linear-gradient(180deg, #27303d, #1d2633);
+      border-color: #384659;
+    }
+
+    .playback-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(64px, 1fr));
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #2a4d7f, #233b5f);
+      border-color: #4b75b3;
+    }
+
+    .btn-warn {
+      background: linear-gradient(180deg, #5f4a22, #483817);
+      border-color: #8f6f2f;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #633031, #4d2526);
+      border-color: #9d4949;
+    }
+
+    button:disabled,
+    .disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .small-note {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .status-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-counter {
+      font-size: 13px;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: rgba(13, 17, 23, 0.4);
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      background: rgba(139, 148, 158, 0.1);
+      min-width: 80px;
+      text-align: center;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .viz-wrap {
+      padding: 12px;
+    }
+
+    .viz-meta {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .coord-chip {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.55);
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 6px 8px;
+      line-height: 1.3;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+    }
+
+    .coord-chip strong {
+      color: var(--text-primary);
+      margin-right: 6px;
+    }
+
+    #simplexSvg {
+      width: 100%;
+      height: auto;
+      background: radial-gradient(circle at 70% 20%, #1b2638 0%, #161b22 45%, #121820 100%);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    #s3_protocolSvg,
+    #s3_mixSvg {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 15%, #17283a 0%, #141d29 50%, #121820 100%);
+    }
+
+    .dlp-box {
+      border: 1px solid rgba(248, 81, 73, 0.6);
+      border-radius: 8px;
+      background: rgba(248, 81, 73, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .modexp-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 240px;
+    }
+
+    .modexp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+    }
+
+    .modexp-table th,
+    .modexp-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .modexp-table thead th {
+      position: sticky;
+      top: 0;
+      background: #1f2732;
+      z-index: 1;
+    }
+
+    .modexp-active {
+      background: rgba(88, 166, 255, 0.16);
+    }
+
+    .tableau-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .tableau {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 13px;
+      background: var(--bg-secondary);
+    }
+
+    .tableau th,
+    .tableau td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: center;
+      transition: background 180ms ease;
+      min-width: 48px;
+    }
+
+    .tableau thead th {
+      background: #1f2732;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .z-row td {
+      border-top: 2px solid #4f5d73;
+    }
+
+    .pivot-col {
+      background: rgba(88, 166, 255, 0.18);
+    }
+
+    .pivot-row td {
+      background: rgba(255, 166, 87, 0.14);
+    }
+
+    .pivot-cell {
+      background: rgba(210, 153, 34, 0.35) !important;
+      border-color: var(--accent-yellow) !important;
+      box-shadow: inset 0 0 0 2px rgba(210, 153, 34, 0.55);
+    }
+
+    .flash {
+      animation: flashCell 340ms ease;
+    }
+
+    @keyframes flashCell {
+      0% {
+        background: rgba(63, 185, 80, 0.45);
+      }
+      100% {
+        background: inherit;
+      }
+    }
+
+    .pulse {
+      animation: pulseVertex 1.15s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes pulseVertex {
+      0% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.25); }
+      100% { opacity: 0.35; transform: scale(1); }
+    }
+
+    .pseudocode-panel {
+      max-height: 240px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-tertiary);
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 13px;
+    }
+
+    .pseudo-line {
+      position: relative;
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 10px;
+      padding: 6px 10px;
+      border-left: 3px solid transparent;
+      transition: background 100ms ease;
+    }
+
+    .pseudo-line:hover {
+      background: rgba(88, 166, 255, 0.08);
+    }
+
+    .line-num {
+      color: var(--text-secondary);
+      text-align: right;
+      user-select: none;
+    }
+
+    .active-line {
+      background: var(--highlight-line);
+      border-left-color: var(--accent-blue);
+    }
+
+    .tooltip {
+      display: none;
+      position: absolute;
+      top: -2px;
+      left: calc(100% + 8px);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-primary);
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .pseudo-line:hover .tooltip {
+      display: block;
+    }
+
+    .explanation-box {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.08);
+      padding: 10px;
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .explanation-body {
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    code {
+      background: rgba(13, 17, 23, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.6);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .history-wrapper {
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .history-table th,
+    .history-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .history-table thead th {
+      position: sticky;
+      top: 0;
+      background: #1f2732;
+      z-index: 1;
+    }
+
+    .history-table tr {
+      cursor: pointer;
+    }
+
+    .history-table tr:hover {
+      background: rgba(88, 166, 255, 0.12);
+    }
+
+    .history-active {
+      border-left: 3px solid var(--accent-blue);
+      background: rgba(88, 166, 255, 0.16);
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 8px;
+      border: 1px solid rgba(248, 81, 73, 0.7);
+      background: rgba(248, 81, 73, 0.12);
+      color: #ffd5d2;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .constraint-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: rgba(13, 17, 23, 0.4);
+      margin-bottom: 8px;
+    }
+
+    .constraint-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .constraint-actions button {
+      width: auto;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .edu-section {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.45);
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .edu-title {
+      cursor: default;
+      font-weight: 700;
+      padding: 10px;
+      border-bottom: 1px solid transparent;
+    }
+
+    details[open] .edu-title {
+      border-bottom-color: var(--border);
+    }
+
+    .edu-body {
+      padding: 10px;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .concept-box {
+      border: 1px solid rgba(63, 185, 80, 0.6);
+      border-radius: 8px;
+      background: rgba(63, 185, 80, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    .concept-title {
+      color: var(--accent-green);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .worked-box {
+      border: 1px solid rgba(210, 153, 34, 0.6);
+      border-radius: 8px;
+      background: rgba(210, 153, 34, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+
+    .insight-box {
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .insight-title {
+      color: var(--accent-blue);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .comparison-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.52);
+      padding: 8px;
+    }
+
+    .comparison-title {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 5px;
+    }
+
+    .comparison-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .comparison-value.good {
+      color: var(--accent-green);
+    }
+
+    .comparison-value.warn {
+      color: var(--accent-yellow);
+    }
+
+    .parallel-control-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mini-note {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    .test-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .test-summary {
+      margin-top: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .attack-box {
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .duality-box {
+      border: 1px solid rgba(57, 211, 83, 0.6);
+      border-radius: 8px;
+      background: rgba(57, 211, 83, 0.08);
+      padding: 10px;
+      margin-top: 10px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .duality-ok {
+      color: var(--accent-green);
+      font-weight: 700;
+    }
+
+    .algo-overview-wrap {
+      max-width: 1600px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+
+    .algo-overview {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: linear-gradient(140deg, rgba(22, 27, 34, 0.92) 0%, rgba(19, 29, 43, 0.92) 55%, rgba(13, 17, 23, 0.92) 100%);
+      box-shadow: 0 10px 24px var(--shadow);
+      overflow: hidden;
+    }
+
+    .algo-overview-summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      font-weight: 700;
+      border-bottom: 1px solid transparent;
+    }
+
+    .overview-toggle {
+      border: 1px solid #4b75b3;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: rgba(88, 166, 255, 0.12);
+      line-height: 1;
+      user-select: none;
+    }
+
+    .overview-toggle::before {
+      content: "Expand";
+    }
+
+    .algo-overview[open] .overview-toggle::before {
+      content: "Collapse";
+    }
+
+    .algo-overview-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .algo-overview[open] .algo-overview-summary {
+      border-bottom-color: var(--border);
+    }
+
+    .algo-overview-body {
+      padding: 14px;
+    }
+
+    .algo-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .algo-overview-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(13, 17, 23, 0.52);
+      padding: 10px;
+    }
+
+    .algo-overview-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      color: var(--accent-blue);
+    }
+
+    .algo-overview-card p {
+      margin: 0;
+      color: var(--text-primary);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .header-inner {
+        align-items: flex-start;
+      }
+
+      .header-student {
+        white-space: normal;
+        text-align: left;
+        align-self: flex-start;
+        padding-top: 0;
+      }
+
+      .algo-overview-wrap {
+        margin-top: 12px;
+        padding: 0 12px;
+      }
+
+      .algo-overview-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .layout {
+        flex-direction: column;
+        margin: 10px auto 14px;
+        padding: 0 12px;
+      }
+
+      .header-tabs {
+        padding: 0 12px 12px;
+      }
+
+      .left-panel {
+        width: 100%;
+        min-width: 0;
+        max-height: none;
+        border-bottom: none;
+      }
+
+      .right-panel {
+        max-height: none;
+      }
+
+      .tooltip {
+        left: 6px;
+        top: 100%;
+        margin-top: 4px;
+      }
+
+      .viz-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="app-header">
+    <div class="header-inner">
+      <div>
+        <div class="title-row">
+          <h1 id="activeMainTitle">Extended Euclidean &amp; Modular Inverse</h1>
+          <div class="part-chip" id="activePartChip">CLO-3</div>
+        </div>
+        <div class="subhead" id="activeSubhead">BSD 404 - Algorithms II | Dr. Arash Kermani | Number-Theoretic Algorithms &amp; Cryptosystems</div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; align-self: center;">
+        <div class="header-student" id="studentInfo">Student: Sumaid Bin Omar | ID: 20220001454</div>
+        <a href="index.html" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(88, 166, 255, 0.45); background: rgba(88, 166, 255, 0.1); color: #58a6ff; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background 180ms ease, border-color 180ms ease;" onmouseover="this.style.background='rgba(88, 166, 255, 0.18)'; this.style.borderColor='rgba(88, 166, 255, 0.7)';" onmouseout="this.style.background='rgba(88, 166, 255, 0.1)'; this.style.borderColor='rgba(88, 166, 255, 0.45)';">← Back to Home</a>
+      </div>
+    </div>
+    <div class="header-tabs">
+      <a href="strassen.html" class="tab-btn" style="text-decoration: none; display: inline-block;">Part 1: Strassen's Fast Matrix Multiplication</a>
+      <a href="part2_extended_euclidean.html" class="tab-btn active" style="text-decoration: none; display: inline-block;">Part 2: Extended Euclidean &amp; Modular Inverse</a>
+      <a href="part3_closest_pair.html" class="tab-btn" style="text-decoration: none; display: inline-block;">Part 3: Closest Pair of Points (Divide &amp; Conquer)</a>
+      <a href="part4_metric_tsp.html" class="tab-btn" style="text-decoration: none; display: inline-block;">Part 4: 2-Approximation for Metric TSP</a>
+    </div>
+  </header>
+
+  <div id="tab-part2" class="tab-section active">
+    <section class="algo-overview-wrap">
+      <details class="algo-overview" open>
+        <summary class="algo-overview-summary">
+          <span>Part 2: Extended Euclidean &amp; Modular Inverse</span>
+          <span class="overview-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="algo-overview-body">
+          <div class="algo-overview-grid">
+            <article class="algo-overview-card">
+              <h3>What It Solves</h3>
+              <p>Finds gcd(a, b) and integers (x, y) such that a&middot;x + b&middot;y = gcd(a, b) (Bezout's identity). When gcd(a, n) = 1, it also yields the modular inverse a&#8315;&sup1; mod n, which is the engine behind RSA, Diffie-Hellman, and ECC.</p>
+            </article>
+            <article class="algo-overview-card">
+              <h3>How It Works</h3>
+              <p>Repeatedly replace (a, b) with (b, a mod b) until the second value is 0 &mdash; that is the GCD. Track Bezout coefficients (s, t) iteratively: each division updates them by (s_new, t_new) = (s_prev &minus; q&middot;s, t_prev &minus; q&middot;t).</p>
+            </article>
+            <article class="algo-overview-card">
+              <h3>When To Use It</h3>
+              <p>Whenever you need a multiplicative inverse modulo n, solve linear Diophantine equations a&middot;x + b&middot;y = c, run the Chinese Remainder Theorem, or generate / decrypt RSA keys. Runs in O(log min(a, b)) divisions.</p>
+            </article>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section class="algo-overview-wrap">
+      <details class="algo-overview" open>
+        <summary class="algo-overview-summary">
+          <span>Educational Content &amp; Learning Guide</span>
+          <span class="overview-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="algo-overview-body">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="insight-box" id="e_problemBox">
+                <div class="insight-title">Computational Problem Context</div>
+                <div>Build steps to generate a concrete problem statement and algorithm fit.</div>
+              </div>
+              <div class="concept-box">
+                <div class="concept-title">Key Insight: Bezout's Identity</div>
+                <div>For any integers a, b there exist integers x, y with a&middot;x + b&middot;y = gcd(a, b). The Extended Euclidean algorithm constructs (x, y) explicitly. When gcd(a, n) = 1, x mod n is the multiplicative inverse of a modulo n.</div>
+              </div>
+              <div class="concept-box" style="border-color: rgba(210,153,34,0.6); background: rgba(210,153,34,0.10);">
+                <div class="concept-title" style="color: var(--accent-yellow);">Lame's Theorem (Worst Case)</div>
+                <div>The Euclidean algorithm takes the most iterations on consecutive Fibonacci numbers. For F_{k+1}, F_k it needs exactly k divisions &mdash; iteration count is bounded by ~5&middot;log&#8321;&#8320;(min(a, b)).</div>
+              </div>
+              <div class="concept-box" style="border-color: rgba(88, 166, 255, 0.55); background: rgba(88, 166, 255, 0.08);">
+                <div class="concept-title" style="color: var(--accent-blue);">Why Modular Inverse Exists Only When gcd(a, n) = 1</div>
+                <div>An inverse a&#8315;&sup1; mod n exists <strong>if and only if</strong> gcd(a, n) = 1. The reason follows directly from B&eacute;zout's identity: it gives integers x, y with a&middot;x + n&middot;y = gcd(a, n). Reduce that equation modulo n and the n&middot;y term vanishes, leaving a&middot;x &equiv; gcd(a, n) (mod n). When gcd = 1, this becomes a&middot;x &equiv; 1, so x mod n <em>is</em> the inverse. When gcd > 1, no such x can exist &mdash; every multiple of a shares that common divisor with n, so the product can never equal 1 modulo n. The Extended Euclidean algorithm is therefore the <em>constructive proof</em> of the inverse condition: if it succeeds in returning gcd = 1, it has already produced the inverse.</div>
+              </div>
+              <div class="concept-box" style="border-color: rgba(188, 140, 255, 0.55); background: rgba(188, 140, 255, 0.08);">
+                <div class="concept-title" style="color: var(--accent-purple);">This Is the Engine Behind RSA Decryption</div>
+                <div>RSA key generation picks a public exponent e (commonly 65537) and a modulus n = p&middot;q with totient &phi;(n) = (p&minus;1)(q&minus;1). The private key d is defined as <strong>d &equiv; e&#8315;&sup1; (mod &phi;(n))</strong> &mdash; and the only practical way to compute that inverse on large integers is the Extended Euclidean algorithm. Every RSA decryption you have ever observed traces back to one EEA call on (e, &phi;(n)). The same machinery powers Diffie&ndash;Hellman parameter validation, ECC scalar inversions, and the CRT optimisation inside RSA-CRT decryption.</div>
+              </div>
+              <div class="insight-box" id="e_depthBox">
+                <div class="insight-title">Complexity and Depth Reasoning</div>
+                <div>Recurrence and division-count analysis will appear after Build Steps.</div>
+              </div>
+              <section class="edu-section" style="margin-top: 10px;">
+                <div class="edu-title">Worked Example (gcd(99, 78))</div>
+                <div class="worked-box">99 = 1 &times; 78 + 21
+78 = 3 &times; 21 + 15
+21 = 1 &times; 15 +  6
+15 = 2 &times;  6 +  3
+ 6 = 2 &times;  3 +  0    -> gcd = 3
+
+Bezout coefficients (iterative):
+(s, t) starts at (1, 0) for a=99 and (0, 1) for b=78.
+After 5 divisions: x = -11, y = 14.
+Verify: 99 &middot; (-11) + 78 &middot; 14 = -1089 + 1092 = 3 = gcd  OK</div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </details>
+    </section>
+    <main class="layout">
+      <aside class="left-panel">
+        <section class="panel">
+          <div class="panel-header">EEA Input</div>
+          <div class="panel-body">
+            <div>
+              <label class="label" for="e_mode">Mode</label>
+              <select id="e_mode">
+                <option value="gcd">GCD + Bezout</option>
+                <option value="inverse">Modular Inverse</option>
+              </select>
+            </div>
+
+            <div style="margin-top: 10px;" class="grid-2">
+              <div>
+                <label class="label" for="e_a" id="e_aLabel">a</label>
+                <input type="number" id="e_a" value="99" min="1" step="1" />
+              </div>
+              <div>
+                <label class="label" for="e_b" id="e_bLabel">b</label>
+                <input type="number" id="e_b" value="78" min="1" step="1" />
+              </div>
+            </div>
+
+            <div class="small-note" id="e_inputHint" style="margin-top: 6px;">In Modular Inverse mode the second input is n, the modulus.</div>
+
+            <div style="margin-top: 10px;" class="label">Preset Examples</div>
+            <div class="preset-row">
+              <button class="preset-btn" type="button" id="e_preset1" title="Coprime small case">gcd(99, 78)</button>
+              <button class="preset-btn" type="button" id="e_preset2" title="Classic cipher inverse">7&#8315;&sup1; mod 26</button>
+              <button class="preset-btn" type="button" id="e_preset3" title="Lame worst case">gcd(F&#8321;&#8320;, F&#8329;)</button>
+              <button class="preset-btn" type="button" id="e_preset4" title="RSA-style coprime">gcd(65537, 39600)</button>
+            </div>
+
+            <div style="margin-top: 8px;">
+              <button type="button" id="e_randomizeBtn">Randomize Inputs</button>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <label class="label" for="e_speedSlider">Speed: <span id="e_speedLabel">1x</span></label>
+              <input type="range" min="0" max="4" step="1" value="2" id="e_speedSlider" />
+            </div>
+
+            <div style="margin-top: 10px;" class="playback-row">
+              <button type="button" class="btn-primary" id="e_buildBtn">Build Steps</button>
+              <button type="button" id="e_stepBtn">Step</button>
+              <button type="button" id="e_playBtn">Play</button>
+              <button type="button" class="btn-warn" id="e_pauseBtn">Pause</button>
+              <button type="button" class="btn-danger" id="e_resetBtn">Reset</button>
+            </div>
+
+            <div class="status-wrap" style="margin-top: 10px;">
+              <div class="step-counter">Step <span id="e_stepCurrent">0</span> / <span id="e_stepTotal">0</span></div>
+              <div class="status-badge" id="e_statusBadge">Idle</div>
+            </div>
+
+            <div class="error-box" id="e_errorBox"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Live Statistics</div>
+          <div class="panel-body">
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-value" id="e_cntIterations">0</div>
+                <div class="stat-label">Iterations</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="e_cntDivisions">0</div>
+                <div class="stat-label">Divisions</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="e_cntMods">0</div>
+                <div class="stat-label">Mod Ops</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="right-panel">
+        <section class="panel">
+          <div class="panel-header">
+            <span>Division Step + Bezout Coefficients</span>
+            <span class="small-note" id="e_vizCaption">Build steps to begin.</span>
+          </div>
+          <div class="viz-wrap">
+            <svg id="e_mainSvg" viewBox="0 0 1100 460" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: auto; background: radial-gradient(circle at 70% 20%, #1b2638 0%, #161b22 45%, #121820 100%); border-radius: 8px; border: 1px solid var(--border);"></svg>
+            <div class="legend" id="e_legend"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Division Table + Back-Substitution</div>
+          <div class="panel-body">
+            <div class="tableau-wrap">
+              <table class="tableau" id="e_table">
+                <thead>
+                  <tr><th>i</th><th>a</th><th>b</th><th>q</th><th>r</th><th>s</th><th>t</th></tr>
+                </thead>
+                <tbody id="e_tableBody"></tbody>
+              </table>
+            </div>
+            <div class="insight-box" id="e_backSubBox" style="margin-top: 10px;">
+              <div class="insight-title">Back-Substitution: gcd as a&middot;x + b&middot;y</div>
+              <div id="e_backSubBody">Build steps to see the gcd rewritten as a linear combination of a and b.</div>
+            </div>
+            <div class="concept-box" id="e_verifyBox" style="margin-top: 10px;">
+              <div class="concept-title">Bezout Verification</div>
+              <div id="e_verifyBody">Pending...</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Result Summary + Modular Inverse + Lame Bound</div>
+          <div class="panel-body">
+            <div class="comparison-grid">
+              <div class="comparison-card">
+                <div class="comparison-title">gcd(a, b)</div>
+                <div class="comparison-value" id="e_cmpGcd">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Bezout x</div>
+                <div class="comparison-value" id="e_cmpX">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Bezout y</div>
+                <div class="comparison-value" id="e_cmpY">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Iterations Used</div>
+                <div class="comparison-value" id="e_cmpIters">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Lame Bound (5&middot;log&#8321;&#8320;)</div>
+                <div class="comparison-value" id="e_cmpLame">-</div>
+              </div>
+              <div class="comparison-card">
+                <div class="comparison-title">Modular Inverse a&#8315;&sup1; mod n</div>
+                <div class="comparison-value" id="e_cmpInverse">N/A</div>
+              </div>
+            </div>
+
+            <div class="insight-box" id="e_inverseBox" style="margin-top: 10px;">
+              <div class="insight-title">Modular Inverse</div>
+              <div id="e_inverseBody">Switch to <strong>Modular Inverse</strong> mode to compute a&#8315;&sup1; mod n. The inverse exists if and only if gcd(a, n) = 1; then a&#8315;&sup1; &equiv; x (mod n).</div>
+            </div>
+
+            <div class="insight-box" id="e_lameBox" style="margin-top: 10px;">
+              <div class="insight-title">Lame's Theorem &amp; Iteration Count</div>
+              <div id="e_lameBody">Build steps to compare the actual iteration count against Lame's logarithmic bound.</div>
+            </div>
+
+            <div class="mini-note" id="e_compareNote">Build steps to populate the result summary for the current input.</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">Pseudocode + Explanation</div>
+          <div class="panel-body">
+            <div class="pseudocode-panel" id="e_pseudocodePanel"></div>
+            <div class="explanation-box">
+              <div class="explanation-title" id="e_explanationTitle">Step 0 - Idle</div>
+              <div class="explanation-body" id="e_explanationBody">Provide a and b (or a and n in inverse mode), then click Build Steps.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">History</div>
+          <div class="panel-body">
+            <div class="history-wrapper">
+              <table class="history-table">
+                <thead>
+                  <tr><th>#</th><th>Action</th><th>Detail</th></tr>
+                </thead>
+                <tbody id="e_historyBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SPEED_MAP = [0.25, 0.5, 1, 2, 4];
+    const MAX_HISTORY = 30;
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function keepLineVisibleInPanel(panel, line) {
+      if (!panel || !line) return;
+      const panelRect = panel.getBoundingClientRect();
+      const lineRect = line.getBoundingClientRect();
+      const margin = 8;
+      if (lineRect.top < panelRect.top + margin) {
+        panel.scrollTop -= (panelRect.top + margin - lineRect.top);
+      } else if (lineRect.bottom > panelRect.bottom - margin) {
+        panel.scrollTop += (lineRect.bottom - (panelRect.bottom - margin));
+      }
+    }
+
+    function gcdSimple(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b !== 0) { const t = b; b = a % b; a = t; }
+      return a;
+    }
+
+    function fibPair(k) {
+      // returns [F_k, F_{k-1}]
+      let a = 1, b = 0;
+      for (let i = 0; i < k; i += 1) { [a, b] = [a + b, a]; }
+      return [a, b];
+    }
+
+    function deepCopyRows(rows) {
+      return rows.map((r) => Object.assign({}, r));
+    }
+
+    const stateE = {
+      status: "idle",
+      steps: [],
+      currentStep: 0,
+      totalSteps: 0,
+      speed: 1,
+      timer: null,
+      history: [],
+      counters: { iterations: 0, divisions: 0, modOps: 0 },
+      meta: {
+        a: 99,
+        b: 78,
+        mode: "gcd",
+        n: null,
+        gcd: null,
+        x: null,
+        y: null,
+        iterations: 0,
+        rows: []
+      }
+    };
+
+    const refsE = {
+      mode: document.getElementById("e_mode"),
+      a: document.getElementById("e_a"),
+      b: document.getElementById("e_b"),
+      aLabel: document.getElementById("e_aLabel"),
+      bLabel: document.getElementById("e_bLabel"),
+      inputHint: document.getElementById("e_inputHint"),
+      preset1: document.getElementById("e_preset1"),
+      preset2: document.getElementById("e_preset2"),
+      preset3: document.getElementById("e_preset3"),
+      preset4: document.getElementById("e_preset4"),
+      randomizeBtn: document.getElementById("e_randomizeBtn"),
+      speedSlider: document.getElementById("e_speedSlider"),
+      speedLabel: document.getElementById("e_speedLabel"),
+      buildBtn: document.getElementById("e_buildBtn"),
+      stepBtn: document.getElementById("e_stepBtn"),
+      playBtn: document.getElementById("e_playBtn"),
+      pauseBtn: document.getElementById("e_pauseBtn"),
+      resetBtn: document.getElementById("e_resetBtn"),
+      stepCurrent: document.getElementById("e_stepCurrent"),
+      stepTotal: document.getElementById("e_stepTotal"),
+      statusBadge: document.getElementById("e_statusBadge"),
+      errorBox: document.getElementById("e_errorBox"),
+      cntIterations: document.getElementById("e_cntIterations"),
+      cntDivisions: document.getElementById("e_cntDivisions"),
+      cntMods: document.getElementById("e_cntMods"),
+      vizCaption: document.getElementById("e_vizCaption"),
+      mainSvg: document.getElementById("e_mainSvg"),
+      legend: document.getElementById("e_legend"),
+      tableBody: document.getElementById("e_tableBody"),
+      backSubBody: document.getElementById("e_backSubBody"),
+      verifyBody: document.getElementById("e_verifyBody"),
+      cmpGcd: document.getElementById("e_cmpGcd"),
+      cmpX: document.getElementById("e_cmpX"),
+      cmpY: document.getElementById("e_cmpY"),
+      cmpIters: document.getElementById("e_cmpIters"),
+      cmpLame: document.getElementById("e_cmpLame"),
+      cmpInverse: document.getElementById("e_cmpInverse"),
+      inverseBody: document.getElementById("e_inverseBody"),
+      lameBody: document.getElementById("e_lameBody"),
+      compareNote: document.getElementById("e_compareNote"),
+      problemBox: document.getElementById("e_problemBox"),
+      depthBox: document.getElementById("e_depthBox"),
+      pseudocodePanel: document.getElementById("e_pseudocodePanel"),
+      explanationTitle: document.getElementById("e_explanationTitle"),
+      explanationBody: document.getElementById("e_explanationBody"),
+      historyBody: document.getElementById("e_historyBody")
+    };
+
+    const pseudocodeE = [
+      { line: 1,  code: "extendedGCD(a, b):", tip: "Entry. Returns (gcd, x, y) with a*x + b*y = gcd." },
+      { line: 2,  code: "  (oldR, r) <- (a, b)", tip: "Initialize remainder pair." },
+      { line: 3,  code: "  (oldS, s) <- (1, 0)", tip: "Bezout coefficients tracking a's contribution." },
+      { line: 4,  code: "  (oldT, t) <- (0, 1)", tip: "Bezout coefficients tracking b's contribution." },
+      { line: 5,  code: "  while r != 0:", tip: "Iterate while remainder is non-zero." },
+      { line: 6,  code: "    q <- floor(oldR / r)", tip: "Integer quotient of current pair." },
+      { line: 7,  code: "    (oldR, r) <- (r, oldR - q*r)", tip: "Shift remainders." },
+      { line: 8,  code: "    (oldS, s) <- (s, oldS - q*s)", tip: "Shift Bezout coefficient for a." },
+      { line: 9,  code: "    (oldT, t) <- (t, oldT - q*t)", tip: "Shift Bezout coefficient for b." },
+      { line: 10, code: "  return (oldR, oldS, oldT)", tip: "gcd, x, y satisfying a*x + b*y = gcd." },
+      { line: 11, code: "modInverse(a, n):", tip: "Modular inverse: only exists if gcd(a, n) = 1." },
+      { line: 12, code: "  (g, x, _) <- extendedGCD(a, n)", tip: "Reuse EEA on (a, n)." },
+      { line: 13, code: "  if g != 1: return 'no inverse'", tip: "Coprimality is required." },
+      { line: 14, code: "  return ((x mod n) + n) mod n", tip: "Normalize inverse to {0..n-1}." }
+    ];
+
+    function showErrorE(msgs) {
+      if (!msgs || !msgs.length) {
+        refsE.errorBox.style.display = "none";
+        refsE.errorBox.innerHTML = "";
+        return;
+      }
+      refsE.errorBox.style.display = "block";
+      refsE.errorBox.innerHTML = msgs.map((m) => `&bull; ${escapeHtml(m)}`).join("<br/>");
+    }
+
+    function initPseudocodeE() {
+      const html = pseudocodeE.map((p) => `
+        <div class="pseudo-line" data-line="${p.line}">
+          <span class="line-num">${p.line}</span>
+          <span class="line-code">${escapeHtml(p.code)}</span>
+          <span class="tooltip">${escapeHtml(p.tip)}</span>
+        </div>
+      `).join("");
+      refsE.pseudocodePanel.innerHTML = html;
+    }
+
+    function buildEEASteps(input) {
+      const a0 = input.a;
+      const b0 = input.b;
+      const mode = input.mode;
+      const n = mode === "inverse" ? b0 : null;
+      const counters = { iterations: 0, divisions: 0, modOps: 0 };
+      const steps = [];
+
+      let oldR = a0, r = b0;
+      let oldS = 1, s = 0;
+      let oldT = 0, t = 1;
+
+      const rows = [
+        { idx: 0, a: oldR, b: r, q: null, rRem: null, sCur: 1, tCur: 0 }
+      ];
+
+      steps.push({
+        type: "init",
+        pseudoLine: 2,
+        action: "Init",
+        detail: `oldR=${a0}, r=${b0}; (s, t)=(1, 0) for a, (0, 1) for b`,
+        description: `Initialize the iterative form. oldR = ${a0}, r = ${b0}. We track two Bezout pairs: (oldS, s) = (1, 0) starts so that ${a0} = 1&middot;${a0} + 0&middot;${b0}, and (oldT, t) = (0, 1) so that ${b0} = 0&middot;${a0} + 1&middot;${b0}. Goal: drive r to 0 while maintaining a&middot;s + b&middot;t = current remainder.`,
+        counters: Object.assign({}, counters),
+        rows: deepCopyRows(rows),
+        activeRow: 0,
+        currentEq: null,
+        bezoutPair: null,
+        finalResult: null,
+        verify: null,
+        inverse: null
+      });
+
+      let safety = 0;
+      while (r !== 0) {
+        safety += 1;
+        if (safety > 5000) {
+          throw new Error("Iteration safety cap reached (>5000). Inputs may be too large for this teaching build.");
+        }
+        const q = Math.floor(oldR / r);
+        const newR = oldR - q * r;
+        const newS = oldS - q * s;
+        const newT = oldT - q * t;
+        counters.iterations += 1;
+        counters.divisions += 1;
+        counters.modOps += 1;
+
+        rows[rows.length - 1].q = q;
+        rows[rows.length - 1].rRem = newR;
+        rows.push({ idx: rows.length, a: r, b: newR, q: null, rRem: null, sCur: s, tCur: t, sNext: newS, tNext: newT });
+
+        steps.push({
+          type: "divide",
+          pseudoLine: 7,
+          action: `Divide #${counters.iterations}`,
+          detail: `${oldR} = ${q} × ${r} + ${newR}`,
+          description: `Iteration ${counters.iterations}: divide ${oldR} by ${r}. Quotient q = floor(${oldR}/${r}) = ${q}, remainder = ${oldR} &minus; ${q}&middot;${r} = ${newR}. Pair shifts: (oldR, r) becomes (${r}, ${newR}).`,
+          counters: Object.assign({}, counters),
+          rows: deepCopyRows(rows),
+          activeRow: rows.length - 2,
+          currentEq: { oldR, r, q, newR },
+          bezoutPair: { oldS, s, newS, oldT, t, newT, q },
+          finalResult: null,
+          verify: null,
+          inverse: null
+        });
+
+        steps.push({
+          type: "update_bezout",
+          pseudoLine: 8,
+          action: `Bezout #${counters.iterations}`,
+          detail: `(s, t) shift: (${s}, ${t}) → (${newS}, ${newT})`,
+          description: `Update Bezout coefficients with q = ${q}. New s = oldS &minus; q&middot;s = ${oldS} &minus; ${q}&middot;${s} = ${newS}. New t = oldT &minus; q&middot;t = ${oldT} &minus; ${q}&middot;${t} = ${newT}. Invariant: a&middot;s + b&middot;t = current remainder, here ${a0}&middot;(${newS}) + ${b0}&middot;(${newT}) = ${a0 * newS + b0 * newT} = ${newR}.`,
+          counters: Object.assign({}, counters),
+          rows: deepCopyRows(rows),
+          activeRow: rows.length - 1,
+          currentEq: { oldR, r, q, newR },
+          bezoutPair: { oldS, s, newS, oldT, t, newT, q },
+          finalResult: null,
+          verify: null,
+          inverse: null
+        });
+
+        oldR = r; r = newR;
+        oldS = s; s = newS;
+        oldT = t; t = newT;
+      }
+
+      const gcd = oldR;
+      const x = oldS;
+      const y = oldT;
+
+      steps.push({
+        type: "gcd_found",
+        pseudoLine: 10,
+        action: "GCD Found",
+        detail: `gcd = ${gcd}, x = ${x}, y = ${y}`,
+        description: `Loop ends because remainder reached 0. The previous remainder is the GCD: gcd(${a0}, ${b0}) = ${gcd}. The Bezout coefficients are x = ${x}, y = ${y}.`,
+        counters: Object.assign({}, counters),
+        rows: deepCopyRows(rows),
+        activeRow: rows.length - 1,
+        currentEq: null,
+        bezoutPair: null,
+        finalResult: { gcd, x, y },
+        verify: null,
+        inverse: null
+      });
+
+      const lhs = a0 * x + b0 * y;
+      steps.push({
+        type: "verify",
+        pseudoLine: 10,
+        action: "Verify Bezout",
+        detail: `${a0}·(${x}) + ${b0}·(${y}) = ${lhs}`,
+        description: `Plug Bezout coefficients back: ${a0}&middot;(${x}) + ${b0}&middot;(${y}) = ${a0 * x} + ${b0 * y} = ${lhs}. Compare with gcd = ${gcd}. ${lhs === gcd ? "Match -- Bezout's identity holds." : "Mismatch -- this should never happen for the iterative form, indicates a numerical error."}`,
+        counters: Object.assign({}, counters),
+        rows: deepCopyRows(rows),
+        activeRow: rows.length - 1,
+        currentEq: null,
+        bezoutPair: null,
+        finalResult: { gcd, x, y },
+        verify: { a: a0, b: b0, x, y, lhs, gcd, ok: lhs === gcd },
+        inverse: null
+      });
+
+      if (mode === "inverse") {
+        if (gcd !== 1) {
+          steps.push({
+            type: "no_inverse",
+            pseudoLine: 13,
+            action: "No Inverse",
+            detail: `gcd(${a0}, ${n}) = ${gcd} ≠ 1`,
+            description: `The modular inverse a&#8315;&sup1; mod n exists if and only if gcd(a, n) = 1. Here gcd(${a0}, ${n}) = ${gcd}, so no inverse exists modulo ${n}.`,
+            counters: Object.assign({}, counters),
+            rows: deepCopyRows(rows),
+            activeRow: rows.length - 1,
+            currentEq: null,
+            bezoutPair: null,
+            finalResult: { gcd, x, y },
+            verify: { a: a0, b: b0, x, y, lhs, gcd, ok: lhs === gcd },
+            inverse: { exists: false, a: a0, n, gcd }
+          });
+        } else {
+          const inv = ((x % n) + n) % n;
+          const check = ((a0 * inv) % n + n) % n;
+          counters.modOps += 1;
+          steps.push({
+            type: "inverse",
+            pseudoLine: 14,
+            action: "Modular Inverse",
+            detail: `${a0}⁻¹ mod ${n} = ${inv}`,
+            description: `Since gcd(${a0}, ${n}) = 1, the inverse is the Bezout x normalized into {0,...,${n - 1}}: ((${x} mod ${n}) + ${n}) mod ${n} = ${inv}. Check: ${a0} &middot; ${inv} mod ${n} = ${check}. ${check === 1 ? "Equals 1 -- inverse is correct." : "Does not equal 1 -- numerical error."}`,
+            counters: Object.assign({}, counters),
+            rows: deepCopyRows(rows),
+            activeRow: rows.length - 1,
+            currentEq: null,
+            bezoutPair: null,
+            finalResult: { gcd, x, y },
+            verify: { a: a0, b: b0, x, y, lhs, gcd, ok: lhs === gcd },
+            inverse: { exists: true, a: a0, n, x, inv, check, ok: check === 1 }
+          });
+        }
+      }
+
+      const lameBound = b0 > 1 ? Math.ceil(5 * Math.log10(Math.min(a0, b0))) : 1;
+
+      return {
+        steps,
+        meta: {
+          a: a0,
+          b: b0,
+          mode,
+          n,
+          gcd,
+          x,
+          y,
+          rows: deepCopyRows(rows),
+          iterations: counters.iterations,
+          lameBound
+        }
+      };
+    }
+
+    function updateStatusBadgeE() {
+      const colors = {
+        idle: ["Idle", "var(--text-secondary)", "rgba(139,148,158,0.10)"],
+        ready: ["Ready", "var(--accent-blue)", "rgba(88,166,255,0.10)"],
+        playing: ["Playing", "var(--accent-green)", "rgba(63,185,80,0.10)"],
+        paused: ["Paused", "var(--accent-yellow)", "rgba(210,153,34,0.12)"],
+        done: ["Done", "var(--accent-purple)", "rgba(188,140,255,0.12)"]
+      };
+      const [text, color, bg] = colors[stateE.status] || colors.idle;
+      refsE.statusBadge.textContent = text;
+      refsE.statusBadge.style.color = color;
+      refsE.statusBadge.style.background = bg;
+      refsE.statusBadge.style.borderColor = color;
+    }
+
+    function setInputDisabledE(disabled) {
+      [
+        refsE.mode, refsE.a, refsE.b,
+        refsE.preset1, refsE.preset2, refsE.preset3, refsE.preset4,
+        refsE.randomizeBtn, refsE.buildBtn
+      ].forEach((el) => {
+        if (!el) return;
+        el.disabled = disabled;
+        if (disabled) el.classList.add("disabled"); else el.classList.remove("disabled");
+      });
+    }
+
+    function updateControlsE() {
+      const total = stateE.totalSteps;
+      const cur = stateE.currentStep;
+      refsE.stepCurrent.textContent = total ? cur + 1 : 0;
+      refsE.stepTotal.textContent = total;
+
+      const hasSteps = total > 0;
+      const status = stateE.status;
+      refsE.stepBtn.disabled = !hasSteps || status === "playing" || status === "done";
+      refsE.playBtn.disabled = !hasSteps || status === "playing" || status === "done";
+      refsE.pauseBtn.disabled = status !== "playing";
+      refsE.resetBtn.disabled = !hasSteps;
+
+      [refsE.stepBtn, refsE.playBtn, refsE.pauseBtn, refsE.resetBtn].forEach((b) => {
+        if (!b) return;
+        if (b.disabled) b.classList.add("disabled"); else b.classList.remove("disabled");
+      });
+
+      setInputDisabledE(status === "playing");
+      updateStatusBadgeE();
+    }
+
+    function renderStatsE(step) {
+      const c = step ? step.counters : stateE.counters;
+      refsE.cntIterations.textContent = c.iterations || 0;
+      refsE.cntDivisions.textContent = c.divisions || 0;
+      refsE.cntMods.textContent = c.modOps || 0;
+    }
+
+    function renderPseudocodeE(activeLine) {
+      const lines = refsE.pseudocodePanel.querySelectorAll(".pseudo-line");
+      let activeEl = null;
+      lines.forEach((el) => {
+        const ln = Number(el.getAttribute("data-line"));
+        if (ln === activeLine) {
+          el.classList.add("active-line");
+          activeEl = el;
+        } else {
+          el.classList.remove("active-line");
+        }
+      });
+      if (activeEl) keepLineVisibleInPanel(refsE.pseudocodePanel, activeEl);
+    }
+
+    function renderExplanationE(step) {
+      if (!step) {
+        refsE.explanationTitle.textContent = "Step 0 - Idle";
+        refsE.explanationBody.innerHTML = "Provide a and b (or a and n in inverse mode), then click Build Steps.";
+        return;
+      }
+      const idx = stateE.currentStep;
+      refsE.explanationTitle.textContent = `Step ${idx + 1} - ${step.action}`;
+      refsE.explanationBody.innerHTML = step.description;
+    }
+
+    function pushHistoryE(step) {
+      const idx = stateE.currentStep;
+      const last = stateE.history[stateE.history.length - 1];
+      if (last && last.idx === idx) return;
+      stateE.history.push({ idx, action: step.action, detail: step.detail });
+      while (stateE.history.length > MAX_HISTORY) stateE.history.shift();
+    }
+
+    function renderHistoryE() {
+      const rows = stateE.history.map((h) => `
+        <tr data-idx="${h.idx}" class="${h.idx === stateE.currentStep ? "history-active" : ""}">
+          <td>${h.idx + 1}</td>
+          <td>${escapeHtml(h.action)}</td>
+          <td>${h.detail}</td>
+        </tr>
+      `).join("");
+      refsE.historyBody.innerHTML = rows || "<tr><td colspan='3' class='small-note'>History will appear as steps run.</td></tr>";
+      refsE.historyBody.querySelectorAll("tr[data-idx]").forEach((tr) => {
+        tr.addEventListener("click", () => jumpToStepE(Number(tr.getAttribute("data-idx"))));
+      });
+    }
+
+    function renderLegendE() {
+      const items = [
+        { color: "#58a6ff", label: "Current pair (oldR, r)" },
+        { color: "#3fb950", label: "Quotient q" },
+        { color: "#ffa657", label: "Remainder r_new" },
+        { color: "#bc8cff", label: "Bezout (s, t) update" },
+        { color: "#d29922", label: "Bezout invariant a&middot;s + b&middot;t = remainder" },
+        { color: "#f85149", label: "GCD / Inverse highlight" }
+      ];
+      refsE.legend.innerHTML = items.map((it) => `
+        <div class="legend-item"><span class="legend-dot" style="background:${it.color}"></span>${it.label}</div>
+      `).join("");
+    }
+
+    function renderTableE(step) {
+      if (!step) {
+        refsE.tableBody.innerHTML = "<tr><td colspan='7' class='small-note'>Build steps to populate the division table.</td></tr>";
+        return;
+      }
+      const rows = step.rows;
+      const active = step.activeRow;
+      const html = rows.map((r) => {
+        const isActive = r.idx === active;
+        const cells = [
+          r.idx,
+          r.a,
+          r.b,
+          (r.q === null || r.q === undefined) ? "&mdash;" : r.q,
+          (r.rRem === null || r.rRem === undefined) ? "&mdash;" : r.rRem,
+          (r.sCur === undefined) ? "&mdash;" : r.sCur,
+          (r.tCur === undefined) ? "&mdash;" : r.tCur
+        ];
+        return `<tr class="${isActive ? "pivot-row" : ""}">${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+      }).join("");
+      refsE.tableBody.innerHTML = html;
+    }
+
+    function renderBackSubE(step) {
+      if (!step || !step.finalResult) {
+        refsE.backSubBody.innerHTML = "Build steps to see the gcd rewritten as a linear combination of a and b.";
+        return;
+      }
+      const meta = stateE.meta;
+      const rows = meta.rows;
+      const a = meta.a, b = meta.b, gcd = meta.gcd, x = meta.x, y = meta.y;
+
+      const forward = rows
+        .filter((r) => r.q !== null && r.q !== undefined && r.rRem !== null && r.rRem !== undefined)
+        .map((r) => `${r.a} = ${r.q} &times; ${r.b} + ${r.rRem}`);
+
+      const back = [
+        `Forward divisions:`,
+        ...forward.map((s) => `&nbsp;&nbsp;${s}`),
+        ``,
+        `Iterative Bezout collapse yields:`,
+        `&nbsp;&nbsp;gcd = ${gcd} = ${a}&middot;(${x}) + ${b}&middot;(${y})`,
+        ``,
+        `So x = ${x}, y = ${y}.`
+      ];
+
+      refsE.backSubBody.innerHTML = back.join("<br/>");
+    }
+
+    function renderVerifyE(step) {
+      if (!step || !step.verify) {
+        refsE.verifyBody.innerHTML = "Pending...";
+        return;
+      }
+      const v = step.verify;
+      const sign = v.ok ? "OK &check;" : "MISMATCH";
+      const color = v.ok ? "var(--accent-green)" : "var(--accent-red)";
+      refsE.verifyBody.innerHTML = `${v.a}&middot;(${v.x}) + ${v.b}&middot;(${v.y}) = ${v.a * v.x} + ${v.b * v.y} = <strong style="color:${color}">${v.lhs}</strong> &nbsp; (gcd = ${v.gcd}) &nbsp;&nbsp; <strong style="color:${color}">${sign}</strong>`;
+    }
+
+    function renderInverseE(step) {
+      const meta = stateE.meta;
+      if (meta.mode !== "inverse") {
+        refsE.inverseBody.innerHTML = `Switch to <strong>Modular Inverse</strong> mode to compute a&#8315;&sup1; mod n. The inverse exists if and only if gcd(a, n) = 1; then a&#8315;&sup1; &equiv; x (mod n).`;
+        refsE.cmpInverse.textContent = "N/A";
+        refsE.cmpInverse.className = "comparison-value";
+        return;
+      }
+      if (!step || !step.inverse) {
+        refsE.inverseBody.innerHTML = `Build steps to compute ${meta.a}&#8315;&sup1; mod ${meta.n}.`;
+        refsE.cmpInverse.textContent = "Pending";
+        refsE.cmpInverse.className = "comparison-value";
+        return;
+      }
+      const inv = step.inverse;
+      if (!inv.exists) {
+        refsE.inverseBody.innerHTML = `gcd(${inv.a}, ${inv.n}) = ${inv.gcd} &ne; 1 &mdash; <strong style="color: var(--accent-red);">no inverse exists</strong> modulo ${inv.n}.`;
+        refsE.cmpInverse.textContent = "DNE";
+        refsE.cmpInverse.className = "comparison-value warn";
+      } else {
+        refsE.inverseBody.innerHTML = `${inv.a}&#8315;&sup1; mod ${inv.n} = ((${inv.x} mod ${inv.n}) + ${inv.n}) mod ${inv.n} = <strong style="color: var(--accent-green);">${inv.inv}</strong>. <br/> Verify: ${inv.a} &middot; ${inv.inv} mod ${inv.n} = <strong style="color: var(--accent-green);">${inv.check}</strong>${inv.ok ? " &check;" : " &times;"}`;
+        refsE.cmpInverse.textContent = String(inv.inv);
+        refsE.cmpInverse.className = "comparison-value good";
+      }
+    }
+
+    function renderLameE() {
+      const meta = stateE.meta;
+      if (!meta.gcd || !meta.iterations) {
+        refsE.lameBody.innerHTML = "Build steps to compare the actual iteration count against Lame's logarithmic bound.";
+        refsE.cmpLame.textContent = "-";
+        refsE.cmpIters.textContent = "-";
+        return;
+      }
+      const minAB = Math.min(meta.a, meta.b);
+      const bound = meta.lameBound;
+      const ratio = bound ? (meta.iterations / bound).toFixed(2) : "-";
+      refsE.lameBody.innerHTML = `min(a, b) = ${minAB}. Lame's bound: 5&middot;log&#8321;&#8320;(${minAB}) &asymp; ${(5 * Math.log10(minAB)).toFixed(2)}, ceiling ${bound}. Actual divisions used: <strong>${meta.iterations}</strong> (ratio ${ratio} of bound). The worst case is reached on consecutive Fibonacci numbers.`;
+      refsE.cmpLame.textContent = String(bound);
+      refsE.cmpIters.textContent = String(meta.iterations);
+    }
+
+    function renderResultSummaryE() {
+      const meta = stateE.meta;
+      if (meta.gcd === null || meta.gcd === undefined) {
+        refsE.cmpGcd.textContent = "-";
+        refsE.cmpX.textContent = "-";
+        refsE.cmpY.textContent = "-";
+        refsE.compareNote.textContent = "Build steps to populate the result summary for the current input.";
+        return;
+      }
+      refsE.cmpGcd.textContent = String(meta.gcd);
+      refsE.cmpX.textContent = String(meta.x);
+      refsE.cmpY.textContent = String(meta.y);
+      refsE.compareNote.textContent = `gcd(${meta.a}, ${meta.b}) = ${meta.gcd} obtained in ${meta.iterations} division${meta.iterations === 1 ? "" : "s"}.`;
+    }
+
+    function renderProblemContextE() {
+      const meta = stateE.meta;
+      if (!meta.gcd) {
+        refsE.problemBox.innerHTML = `<div class="insight-title">Computational Problem Context</div><div>Build steps to generate a concrete problem statement and algorithm fit.</div>`;
+        return;
+      }
+      const usage = meta.mode === "inverse"
+        ? `Compute a multiplicative inverse modulo n, the workhorse of RSA decryption (d &equiv; e&#8315;&sup1; mod &phi;(n)) and Diffie-Hellman session key derivation.`
+        : `Compute gcd(a, b) and Bezout coefficients (x, y), used in RSA key generation, the Chinese Remainder Theorem, and solving linear Diophantine equations a&middot;x + b&middot;y = c.`;
+      refsE.problemBox.innerHTML = `
+        <div class="insight-title">Computational Problem Context</div>
+        <div><strong>Problem:</strong> ${usage}</div>
+        <div style="margin-top: 6px;"><strong>Inputs:</strong> a = ${meta.a}, ${meta.mode === "inverse" ? "n" : "b"} = ${meta.b}.</div>
+        <div style="margin-top: 6px;"><strong>Why EEA:</strong> A single linear sweep over O(log min(a, b)) divisions yields gcd <em>and</em> Bezout coefficients in one pass &mdash; no extra back-substitution pass required when using the iterative form.</div>
+      `;
+    }
+
+    function renderComplexityDepthE() {
+      const meta = stateE.meta;
+      if (!meta.gcd) {
+        refsE.depthBox.innerHTML = `<div class="insight-title">Complexity and Depth Reasoning</div><div>Recurrence and division-count analysis will appear after Build Steps.</div>`;
+        return;
+      }
+      const minAB = Math.min(meta.a, meta.b);
+      const bound = meta.lameBound;
+      refsE.depthBox.innerHTML = `
+        <div class="insight-title">Complexity and Depth Reasoning</div>
+        <div><strong>Recurrence:</strong> T(a, b) = T(b, a mod b) + O(1), base T(a, 0) = O(1).</div>
+        <div style="margin-top: 6px;"><strong>Closed form:</strong> O(log min(a, b)) divisions. Lame's theorem makes this tight: divisions &le; 5&middot;log&#8321;&#8320;(min(a, b)).</div>
+        <div style="margin-top: 6px;"><strong>For current inputs:</strong> min(a, b) = ${minAB}, Lame ceiling = ${bound}, actual = ${meta.iterations}.</div>
+        <div style="margin-top: 6px;"><strong>Depth:</strong> sequential -- each division depends on the previous remainder, so this algorithm is inherently linear in iteration count.</div>
+      `;
+    }
+
+    function svgEscape(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function svgChip(x, y, w, h, label, value, fill, stroke) {
+      return `
+        <g>
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" ry="10" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+          <text x="${x + w / 2}" y="${y + 18}" text-anchor="middle" fill="var(--text-secondary)" font-size="11" letter-spacing="0.05em">${svgEscape(label)}</text>
+          <text x="${x + w / 2}" y="${y + h / 2 + 14}" text-anchor="middle" fill="var(--text-primary)" font-size="22" font-weight="700">${svgEscape(value)}</text>
+        </g>
+      `;
+    }
+
+    function svgOperator(x, y, sym, color) {
+      return `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-size="34" font-weight="700">${svgEscape(sym)}</text>`;
+    }
+
+    function renderMainSvgE(step) {
+      if (!step) {
+        refsE.mainSvg.innerHTML = `<text x='550' y='230' text-anchor='middle' fill='var(--text-secondary)' font-size='14'>Build steps to start the EEA visualization.</text>`;
+        return;
+      }
+      const a = stateE.meta.a, b = stateE.meta.b;
+      const idx = stateE.currentStep + 1;
+      const total = stateE.totalSteps;
+      let title = `Step ${idx} of ${total} &mdash; ${step.action}`;
+      const eq = step.currentEq;
+      const bp = step.bezoutPair;
+      const fr = step.finalResult;
+      const ver = step.verify;
+      const inv = step.inverse;
+
+      let body = "";
+
+      const blueFill = "rgba(88,166,255,0.15)";
+      const blueStroke = "#58a6ff";
+      const greenFill = "rgba(63,185,80,0.15)";
+      const greenStroke = "#3fb950";
+      const orangeFill = "rgba(255,166,87,0.15)";
+      const orangeStroke = "#ffa657";
+      const purpleFill = "rgba(188,140,255,0.15)";
+      const purpleStroke = "#bc8cff";
+      const yellowFill = "rgba(210,153,34,0.15)";
+      const yellowStroke = "#d29922";
+      const redFill = "rgba(248,81,73,0.15)";
+      const redStroke = "#f85149";
+
+      // Header text
+      body += `<text x="550" y="32" text-anchor="middle" fill="var(--text-primary)" font-size="16" font-weight="700">${title}</text>`;
+      body += `<text x="550" y="54" text-anchor="middle" fill="var(--text-secondary)" font-size="12">Inputs: a = ${a}, ${stateE.meta.mode === "inverse" ? "n" : "b"} = ${b}</text>`;
+
+      if (step.type === "init") {
+        body += svgChip(280, 90, 160, 90, "oldR (a)", a, blueFill, blueStroke);
+        body += svgChip(660, 90, 160, 90, "r (b)", b, blueFill, blueStroke);
+        body += svgChip(120, 230, 160, 90, "(oldS, s)", "(1, 0)", purpleFill, purpleStroke);
+        body += svgChip(380, 230, 160, 90, "(oldT, t)", "(0, 1)", purpleFill, purpleStroke);
+        body += svgChip(640, 230, 360, 90, "Invariant", `a·s + b·t = current remainder`, yellowFill, yellowStroke);
+        body += `<text x="550" y="380" text-anchor="middle" fill="var(--text-secondary)" font-size="13">Step the algorithm to begin dividing.</text>`;
+      } else if (step.type === "divide" || step.type === "update_bezout") {
+        // Equation row: oldR  =  q  *  r  +  newR
+        const e = eq;
+        body += svgChip(80,  90, 150, 90, "oldR", e.oldR, blueFill, blueStroke);
+        body += svgOperator(252, 152, "=", "var(--text-secondary)");
+        body += svgChip(280, 90, 110, 90, "q", e.q, greenFill, greenStroke);
+        body += svgOperator(412, 152, "×", "var(--text-secondary)");
+        body += svgChip(440, 90, 150, 90, "r", e.r, blueFill, blueStroke);
+        body += svgOperator(612, 152, "+", "var(--text-secondary)");
+        body += svgChip(640, 90, 150, 90, "r_new", e.newR, orangeFill, orangeStroke);
+        body += `<text x="900" y="125" text-anchor="middle" fill="var(--text-secondary)" font-size="11">After this step:</text>`;
+        body += svgChip(820, 140, 200, 70, "(oldR, r) becomes", `(${e.r}, ${e.newR})`, blueFill, blueStroke);
+
+        // Bezout row
+        const isUpdate = step.type === "update_bezout";
+        const sFill = isUpdate ? purpleFill : "rgba(13,17,23,0.4)";
+        const sStroke = isUpdate ? purpleStroke : "var(--border)";
+
+        if (bp) {
+          body += `<text x="80" y="240" fill="var(--text-secondary)" font-size="12" font-weight="700">Bezout for a (s):</text>`;
+          body += svgChip(80,  250, 130, 80, "oldS", bp.oldS, sFill, sStroke);
+          body += svgOperator(225, 305, "−", "var(--text-secondary)");
+          body += svgChip(245, 250, 100, 80, "q", bp.q, greenFill, greenStroke);
+          body += svgOperator(360, 305, "·", "var(--text-secondary)");
+          body += svgChip(380, 250, 130, 80, "s", bp.s, sFill, sStroke);
+          body += svgOperator(525, 305, "=", "var(--text-secondary)");
+          body += svgChip(545, 250, 130, 80, "s_new", bp.newS, sFill, sStroke);
+
+          body += `<text x="80" y="355" fill="var(--text-secondary)" font-size="12" font-weight="700">Bezout for b (t):</text>`;
+          body += svgChip(80,  365, 130, 80, "oldT", bp.oldT, sFill, sStroke);
+          body += svgOperator(225, 420, "−", "var(--text-secondary)");
+          body += svgChip(245, 365, 100, 80, "q", bp.q, greenFill, greenStroke);
+          body += svgOperator(360, 420, "·", "var(--text-secondary)");
+          body += svgChip(380, 365, 130, 80, "t", bp.t, sFill, sStroke);
+          body += svgOperator(525, 420, "=", "var(--text-secondary)");
+          body += svgChip(545, 365, 130, 80, "t_new", bp.newT, sFill, sStroke);
+
+          // Invariant chip on the right
+          const invariantValue = `${a}·${bp.newS} + ${b}·${bp.newT} = ${a * bp.newS + b * bp.newT}`;
+          body += svgChip(720, 290, 360, 80, "Invariant a·s + b·t", invariantValue, yellowFill, yellowStroke);
+          body += `<text x="900" y="395" text-anchor="middle" fill="var(--text-secondary)" font-size="11">Should equal new remainder r_new = ${eq.newR}</text>`;
+        }
+      } else if (step.type === "gcd_found") {
+        body += svgChip(360, 100, 380, 110, "GCD", String(fr.gcd), redFill, redStroke);
+        body += svgChip(160, 250, 340, 90, "Bezout x", String(fr.x), purpleFill, purpleStroke);
+        body += svgChip(560, 250, 340, 90, "Bezout y", String(fr.y), purpleFill, purpleStroke);
+        body += `<text x="550" y="400" text-anchor="middle" fill="var(--text-secondary)" font-size="13">Verify: ${a}&middot;(${fr.x}) + ${b}&middot;(${fr.y}) = ${a * fr.x + b * fr.y} = gcd</text>`;
+      } else if (step.type === "verify") {
+        body += svgChip(80,  120, 240, 120, "a·x", `${a} · ${ver.x} = ${a * ver.x}`, blueFill, blueStroke);
+        body += svgOperator(345, 200, "+", "var(--text-secondary)");
+        body += svgChip(370, 120, 240, 120, "b·y", `${b} · ${ver.y} = ${b * ver.y}`, blueFill, blueStroke);
+        body += svgOperator(635, 200, "=", "var(--text-secondary)");
+        body += svgChip(660, 120, 220, 120, "Sum", String(ver.lhs), greenFill, greenStroke);
+        const okText = ver.ok ? "Match: gcd recovered." : "Mismatch -- numerical error.";
+        const okColor = ver.ok ? "var(--accent-green)" : "var(--accent-red)";
+        body += svgChip(900, 120, 160, 120, "gcd", String(ver.gcd), redFill, redStroke);
+        body += `<text x="550" y="320" text-anchor="middle" fill="${okColor}" font-size="18" font-weight="700">${ver.ok ? "Bezout's identity holds &check;" : "Mismatch &times;"}</text>`;
+        body += `<text x="550" y="370" text-anchor="middle" fill="var(--text-secondary)" font-size="12">${okText}</text>`;
+      } else if (step.type === "no_inverse") {
+        body += svgChip(330, 130, 440, 130, "gcd(a, n)", `${inv.gcd}`, redFill, redStroke);
+        body += `<text x="550" y="320" text-anchor="middle" fill="var(--accent-red)" font-size="18" font-weight="700">No modular inverse exists modulo ${inv.n}</text>`;
+        body += `<text x="550" y="360" text-anchor="middle" fill="var(--text-secondary)" font-size="13">Multiplicative inverse requires gcd(a, n) = 1.</text>`;
+      } else if (step.type === "inverse") {
+        body += svgChip(180, 110, 320, 130, "Bezout x", String(inv.x), purpleFill, purpleStroke);
+        body += svgOperator(525, 185, "→", "var(--text-secondary)");
+        body += svgChip(560, 110, 360, 130, `${inv.a}⁻¹ mod ${inv.n}`, String(inv.inv), greenFill, greenStroke);
+        body += svgChip(280, 280, 540, 110, "Verification", `${inv.a} · ${inv.inv} mod ${inv.n} = ${inv.check}`, yellowFill, yellowStroke);
+        body += `<text x="550" y="430" text-anchor="middle" fill="${inv.ok ? "var(--accent-green)" : "var(--accent-red)"}" font-size="16" font-weight="700">${inv.ok ? "Inverse confirmed &check;" : "Verification failed &times;"}</text>`;
+      }
+
+      refsE.mainSvg.innerHTML = body;
+    }
+
+    function renderStepE(index, shouldTrackHistory = true) {
+      if (index < 0 || index >= stateE.totalSteps) return;
+      stateE.currentStep = index;
+      const step = stateE.steps[index];
+      renderStatsE(step);
+      renderPseudocodeE(step.pseudoLine);
+      renderExplanationE(step);
+      renderMainSvgE(step);
+      renderTableE(step);
+      renderBackSubE(step);
+      renderVerifyE(step);
+      renderInverseE(step);
+      renderLameE();
+      renderResultSummaryE();
+      renderProblemContextE();
+      renderComplexityDepthE();
+      renderLegendE();
+      refsE.vizCaption.textContent = step.detail || "";
+      if (shouldTrackHistory) pushHistoryE(step);
+      renderHistoryE();
+      updateControlsE();
+    }
+
+    function stopTimerE() {
+      if (stateE.timer) { clearInterval(stateE.timer); stateE.timer = null; }
+    }
+
+    function startPlaybackTimerE() {
+      stopTimerE();
+      const baseDelay = 800;
+      const delay = baseDelay / stateE.speed;
+      stateE.timer = setInterval(() => {
+        if (stateE.currentStep + 1 >= stateE.totalSteps) {
+          stopTimerE();
+          stateE.status = "done";
+          updateControlsE();
+          return;
+        }
+        renderStepE(stateE.currentStep + 1, true);
+      }, delay);
+    }
+
+    function playE() {
+      if (stateE.status === "playing" || !stateE.totalSteps) return;
+      if (stateE.currentStep >= stateE.totalSteps - 1) return;
+      stateE.status = "playing";
+      updateControlsE();
+      startPlaybackTimerE();
+    }
+
+    function stepForwardE() {
+      if (!stateE.totalSteps) return;
+      if (stateE.currentStep + 1 >= stateE.totalSteps) {
+        stateE.status = "done";
+        updateControlsE();
+        return;
+      }
+      renderStepE(stateE.currentStep + 1, true);
+      if (stateE.currentStep + 1 >= stateE.totalSteps) {
+        stateE.status = "done";
+      } else {
+        stateE.status = "ready";
+      }
+      updateControlsE();
+    }
+
+    function pauseE() {
+      if (stateE.status !== "playing") return;
+      stopTimerE();
+      stateE.status = "paused";
+      updateControlsE();
+    }
+
+    function resetE() {
+      stopTimerE();
+      stateE.status = "idle";
+      stateE.steps = [];
+      stateE.totalSteps = 0;
+      stateE.currentStep = 0;
+      stateE.history = [];
+      stateE.counters = { iterations: 0, divisions: 0, modOps: 0 };
+      stateE.meta = { a: stateE.meta.a, b: stateE.meta.b, mode: stateE.meta.mode, n: null, gcd: null, x: null, y: null, iterations: 0, rows: [] };
+      showErrorE([]);
+      renderStatsE(null);
+      renderPseudocodeE(-1);
+      renderExplanationE(null);
+      refsE.mainSvg.innerHTML = `<text x='550' y='230' text-anchor='middle' fill='var(--text-secondary)' font-size='14'>Build steps to start the EEA visualization.</text>`;
+      refsE.vizCaption.textContent = "Build steps to begin.";
+      renderTableE(null);
+      renderBackSubE(null);
+      renderVerifyE(null);
+      renderInverseE(null);
+      renderLameE();
+      renderResultSummaryE();
+      renderProblemContextE();
+      renderComplexityDepthE();
+      renderLegendE();
+      renderHistoryE();
+      updateControlsE();
+    }
+
+    function jumpToStepE(index) {
+      if (index < 0 || index >= stateE.totalSteps) return;
+      stopTimerE();
+      stateE.status = (index >= stateE.totalSteps - 1) ? "done" : "ready";
+      renderStepE(index, false);
+      updateControlsE();
+    }
+
+    function collectInputE() {
+      return {
+        a: Math.floor(Number(refsE.a.value)),
+        b: Math.floor(Number(refsE.b.value)),
+        mode: refsE.mode.value
+      };
+    }
+
+    function validateInputE(input) {
+      const issues = [];
+      if (!Number.isFinite(input.a) || !Number.isFinite(input.b)) {
+        issues.push("Inputs must be numeric.");
+      }
+      if (!Number.isInteger(input.a) || !Number.isInteger(input.b)) {
+        issues.push("Inputs must be integers.");
+      }
+      if (input.a <= 0) issues.push("a must be a positive integer.");
+      if (input.b <= 0) issues.push(`${input.mode === "inverse" ? "n" : "b"} must be a positive integer.`);
+      if (input.mode === "inverse" && input.b < 2) issues.push("Modulus n must be >= 2.");
+      if (Math.abs(input.a) > 1e9 || Math.abs(input.b) > 1e9) {
+        issues.push("Inputs above 10^9 may exceed JS safe-integer arithmetic in this teaching build.");
+      }
+      return issues;
+    }
+
+    function buildStepsE() {
+      try {
+        stopTimerE();
+        showErrorE([]);
+        const input = collectInputE();
+        const issues = validateInputE(input);
+        if (issues.length) { showErrorE(issues); return; }
+        const built = buildEEASteps(input);
+        if (!built || !Array.isArray(built.steps) || built.steps.length === 0) {
+          showErrorE(["Build failed: no steps were produced."]);
+          return;
+        }
+        stateE.steps = built.steps;
+        stateE.totalSteps = built.steps.length;
+        stateE.currentStep = 0;
+        stateE.speed = SPEED_MAP[Number(refsE.speedSlider.value)];
+        stateE.meta = built.meta;
+        stateE.history = [];
+        stateE.status = "ready";
+        renderStepE(0, true);
+        updateControlsE();
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        showErrorE([`Build failed with runtime error: ${msg}`]);
+      }
+    }
+
+    function applyModeUiE() {
+      const mode = refsE.mode.value;
+      if (mode === "inverse") {
+        refsE.bLabel.textContent = "n (modulus)";
+        refsE.inputHint.textContent = "Modular Inverse mode: second input is n. Inverse exists iff gcd(a, n) = 1.";
+      } else {
+        refsE.bLabel.textContent = "b";
+        refsE.inputHint.textContent = "GCD mode: computes gcd(a, b) plus Bezout coefficients (x, y) with a*x + b*y = gcd.";
+      }
+    }
+
+    function applyPresetE(idx) {
+      if (stateE.status === "playing") return;
+      if (idx === 1) {
+        refsE.mode.value = "gcd"; refsE.a.value = "99"; refsE.b.value = "78";
+      } else if (idx === 2) {
+        refsE.mode.value = "inverse"; refsE.a.value = "7"; refsE.b.value = "26";
+      } else if (idx === 3) {
+        const [f10, f9] = fibPair(10); // F10=55, F9=34
+        refsE.mode.value = "gcd"; refsE.a.value = String(f10); refsE.b.value = String(f9);
+      } else if (idx === 4) {
+        refsE.mode.value = "gcd"; refsE.a.value = "65537"; refsE.b.value = "39600";
+      }
+      applyModeUiE();
+      resetE();
+    }
+
+    function randomizeInputsE() {
+      if (stateE.status === "playing") return;
+      const mode = refsE.mode.value;
+      if (mode === "inverse") {
+        const n = 17 + Math.floor(Math.random() * 100);
+        let a = 2 + Math.floor(Math.random() * (n - 2));
+        // Bias toward coprime with n by retrying a few times
+        for (let i = 0; i < 6 && gcdSimple(a, n) !== 1; i += 1) {
+          a = 2 + Math.floor(Math.random() * (n - 2));
+        }
+        refsE.a.value = String(a);
+        refsE.b.value = String(n);
+      } else {
+        const a = 50 + Math.floor(Math.random() * 950);
+        const b = 5 + Math.floor(Math.random() * (a - 5));
+        refsE.a.value = String(a);
+        refsE.b.value = String(b);
+      }
+      applyModeUiE();
+      resetE();
+    }
+
+    function bindEventsE() {
+      refsE.mode.addEventListener("change", () => { applyModeUiE(); resetE(); });
+      refsE.a.addEventListener("input", () => { /* no-op until Build */ });
+      refsE.b.addEventListener("input", () => { /* no-op until Build */ });
+
+      refsE.speedSlider.addEventListener("input", () => {
+        const speed = SPEED_MAP[Number(refsE.speedSlider.value)];
+        stateE.speed = speed;
+        refsE.speedLabel.textContent = `${speed}x`;
+        if (stateE.status === "playing") startPlaybackTimerE();
+      });
+
+      refsE.buildBtn.addEventListener("click", buildStepsE);
+      refsE.stepBtn.addEventListener("click", stepForwardE);
+      refsE.playBtn.addEventListener("click", playE);
+      refsE.pauseBtn.addEventListener("click", pauseE);
+      refsE.resetBtn.addEventListener("click", resetE);
+      refsE.preset1.addEventListener("click", () => applyPresetE(1));
+      refsE.preset2.addEventListener("click", () => applyPresetE(2));
+      refsE.preset3.addEventListener("click", () => applyPresetE(3));
+      refsE.preset4.addEventListener("click", () => applyPresetE(4));
+      refsE.randomizeBtn.addEventListener("click", randomizeInputsE);
+    }
+
+    function initialRenderE() {
+      initPseudocodeE();
+      applyModeUiE();
+      refsE.speedLabel.textContent = `${SPEED_MAP[Number(refsE.speedSlider.value)]}x`;
+      renderLegendE();
+      renderStatsE(null);
+      renderPseudocodeE(-1);
+      renderExplanationE(null);
+      refsE.mainSvg.innerHTML = `<text x='550' y='230' text-anchor='middle' fill='var(--text-secondary)' font-size='14'>Build steps to start the EEA visualization.</text>`;
+      renderTableE(null);
+      renderBackSubE(null);
+      renderVerifyE(null);
+      renderInverseE(null);
+      renderLameE();
+      renderResultSummaryE();
+      renderProblemContextE();
+      renderComplexityDepthE();
+      renderHistoryE();
+      updateControlsE();
+    }
+
+    bindEventsE();
+    initialRenderE();
+
+    // Cross-algorithm keyboard shortcuts: 1-4 jump to a lesson.
+    document.addEventListener("keydown", function (e) {
+      if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var map = { "1": "strassen.html", "2": "part2_extended_euclidean.html", "3": "part3_closest_pair.html", "4": "part4_metric_tsp.html" };
+      if (map[e.key]) { window.location.href = map[e.key]; }
+    });
+
+    // Floating pseudocode tooltip: follows the cursor instead of overflowing the panel.
+    (function () {
+      var panel = document.querySelector(".pseudocode-panel");
+      if (!panel) return;
+      panel.querySelectorAll(".tooltip").forEach(function (el) { el.style.display = "none"; });
+
+      var floater = document.getElementById("__pseudoTip");
+      if (!floater) {
+        floater = document.createElement("div");
+        floater.id = "__pseudoTip";
+        floater.style.cssText = "position: fixed; pointer-events: none; background: var(--bg-tertiary); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 12px; color: var(--text-primary); z-index: 9999; max-width: 360px; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.5); opacity: 0; transition: opacity 120ms ease; transform: translate(-50%, calc(-100% - 12px)); white-space: normal;";
+        document.body.appendChild(floater);
+      }
+
+      panel.addEventListener("mousemove", function (ev) {
+        var line = ev.target.closest && ev.target.closest(".pseudo-line");
+        if (!line) { floater.style.opacity = "0"; return; }
+        var tipEl = line.querySelector(".tooltip");
+        var text = tipEl ? tipEl.textContent.trim() : "";
+        if (!text) { floater.style.opacity = "0"; return; }
+        floater.textContent = text;
+        var x = ev.clientX;
+        var y = ev.clientY - 6;
+        var margin = 8;
+        var w = floater.offsetWidth || 280;
+        if (x - w / 2 < margin) x = w / 2 + margin;
+        if (x + w / 2 > window.innerWidth - margin) x = window.innerWidth - margin - w / 2;
+        floater.style.left = x + "px";
+        floater.style.top = y + "px";
+        floater.style.opacity = "1";
+      });
+
+      panel.addEventListener("mouseleave", function () { floater.style.opacity = "0"; });
+    })();
+  </script>
+</body>
+</html>
